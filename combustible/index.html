@@ -13,66 +13,103 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-:root{--r:#C0392B;--rd:#962d22;--rl:#fdecea;--g:#0F6E56;--gl:#d4ede5;--am:#B9650B;--aml:#fef3e0;--bd:rgba(0,0,0,.12)}
-body{font-family:Arial,sans-serif;background:#f3f3f3;color:#1a1a1a;font-size:16px}
-.app{max-width:520px;margin:0 auto;padding:.6rem .6rem 3rem}
-.hd{display:flex;align-items:center;gap:10px;background:var(--r);color:#fff;border-radius:14px;padding:.8rem 1rem;margin-bottom:.7rem}
-.hd img{width:48px;height:48px;border-radius:50%;background:#fff}
-.hd h1{font-size:20px;line-height:1.1}.hd p{font-size:12px;opacity:.85}
-.net{margin-left:auto;font-size:11px;font-weight:700;background:rgba(255,255,255,.2);border-radius:20px;padding:3px 8px;white-space:nowrap}
-.card{background:#fff;border-radius:14px;border:0.5px solid var(--bd);padding:1rem;margin-bottom:.7rem}
-.tabs{display:flex;gap:6px;margin-bottom:.9rem}
-.tabs button{flex:1;font:700 14px Arial;padding:10px;border-radius:10px;border:0.5px solid var(--bd);background:#f4f4f4;color:#555;cursor:pointer}
-.tabs button.on{background:var(--r);color:#fff;border-color:var(--r)}
-.fld{display:flex;flex-direction:column;gap:4px;margin-bottom:.75rem}
-.fld label{font-size:12px;font-weight:700;color:#777;text-transform:uppercase;letter-spacing:.03em}
-.fld input,.fld select{font:16px Arial;padding:12px;border:1px solid #ccc;border-radius:10px;background:#fafafa;width:100%;-webkit-appearance:none;color:#1a1a1a}
-.fld input:focus,.fld select:focus{outline:none;border-color:var(--r);background:#fff}
-.litros{font-size:34px!important;font-weight:700;text-align:center;padding:14px!important}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.btn{display:block;width:100%;font:700 17px Arial;padding:16px;border:none;border-radius:12px;background:var(--r);color:#fff;cursor:pointer}
-.btn:active{background:var(--rd)}
-.btn.sec{background:#fff;color:#555;border:1px solid #ccc;font-size:14px;padding:11px;margin-top:.5rem}
-.msg{display:none;margin-top:.7rem;padding:12px;border-radius:10px;font-weight:700;text-align:center}
-.msg.ok{display:block;background:var(--gl);color:var(--g)}.msg.pend{display:block;background:var(--aml);color:var(--am)}.msg.err{display:block;background:var(--rl);color:var(--r)}
-.st{font-size:14px;font-weight:700;margin-bottom:.5rem}
-.it{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:0.5px solid var(--bd);font-size:14px}
-.it .l{font-weight:700;font-size:16px;white-space:nowrap}
-.it small{color:#888}
-.bd{font-size:11px;font-weight:700;border-radius:10px;padding:2px 7px;white-space:nowrap}
-.bd.ok{background:var(--gl);color:var(--g)}.bd.pend{background:var(--aml);color:var(--am)}
-.warn{background:var(--aml);color:var(--am);border-radius:10px;padding:10px;font-size:13px;margin-bottom:.7rem;display:none}
-.hidden{display:none}
+:root{--r:#C0392B;--rd:#962d22;--rl:#fdecea;--g:#0F6E56;--gl:#d4ede5;--am:#B9650B;--aml:#fef3e0;--bd:rgba(0,0,0,.15)}
+body{font-family:Arial,sans-serif;background:#f3f3f3;color:#1a1a1a;font-size:20px;line-height:1.3}
+button,input,select{font-family:Arial,sans-serif}
+.app{max-width:560px;margin:0 auto;padding:.7rem .7rem 3rem}
+.hd{display:flex;align-items:center;gap:12px;background:var(--r);color:#fff;border-radius:16px;padding:.9rem 1rem;margin-bottom:.8rem}
+.hd img{width:54px;height:54px;border-radius:50%;background:#fff}
+.hd h1{font-size:26px;line-height:1.1}.hd p{font-size:15px;opacity:.9}
+.net{margin-left:auto;font-size:14px;font-weight:700;background:rgba(255,255,255,.22);border-radius:20px;padding:5px 10px;white-space:nowrap}
+.paso{background:#fff;border-radius:16px;border:1px solid var(--bd);padding:1rem;margin-bottom:.8rem}
+.pt{font-size:22px;font-weight:700;margin-bottom:.7rem;display:flex;align-items:center;gap:10px}
+.num{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:var(--r);color:#fff;font-size:20px;flex-shrink:0}
+input.big{width:100%;font-size:24px;padding:16px;border:2px solid #bbb;border-radius:14px;background:#fafafa;color:#1a1a1a}
+input.big:focus{outline:none;border-color:var(--r);background:#fff}
+.quien{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:24px;font-weight:700}
+.link{background:none;border:none;color:var(--r);font-size:18px;font-weight:700;text-decoration:underline;cursor:pointer;padding:8px 4px}
+.vehs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.veh{min-height:76px;font-size:20px;font-weight:700;border:2px solid #ccc;background:#fafafa;border-radius:14px;padding:10px;cursor:pointer;color:#1a1a1a;line-height:1.15}
+.veh.on{background:var(--r);color:#fff;border-color:var(--r)}
+.litros{width:100%;font-size:56px;font-weight:700;text-align:center;padding:14px;border:2px solid #bbb;border-radius:16px;background:#fafafa;color:#1a1a1a}
+.litros:focus{outline:none;border-color:var(--r);background:#fff}
+.lu{text-align:center;font-size:20px;color:#666;margin-top:4px}
+.btn{display:block;width:100%;font-size:26px;font-weight:700;padding:22px;border:none;border-radius:16px;background:var(--r);color:#fff;cursor:pointer;margin-top:.3rem}
+.btn:active{background:var(--rd)}.btn:disabled{opacity:.6}
+.extra{font-size:17px;color:#555;margin-top:.8rem;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+.mini{font-size:18px;padding:10px;border:2px solid #ccc;border-radius:10px;background:#fafafa;width:100%;margin-top:6px}
+.err{display:none;margin-top:.8rem;padding:16px;border-radius:14px;font-size:20px;font-weight:700;text-align:center;background:var(--rl);color:var(--r)}
+.ok{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:2rem;text-align:center;color:#fff}
+.ok.show{display:flex}.ok.verde{background:var(--g)}.ok.naranja{background:var(--am)}
+.ok .tick{font-size:96px;line-height:1}.ok .t1{font-size:34px;font-weight:700}.ok .t2{font-size:22px}
+.ok button{margin-top:1rem;font-size:24px;font-weight:700;padding:18px 40px;border:none;border-radius:14px;background:#fff;color:#1a1a1a}
+.hist{background:#fff;border-radius:16px;border:1px solid var(--bd);padding:1rem}
+.hist h2{font-size:20px;margin-bottom:.4rem}
+.it{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #eee;font-size:18px}
+.it .l{font-weight:700;font-size:22px;white-space:nowrap}
+.it small{color:#777;font-size:15px}
+.bd{font-size:14px;font-weight:700;border-radius:10px;padding:2px 8px;white-space:nowrap}
+.bd.ok2{background:var(--gl);color:var(--g)}.bd.pend{background:var(--aml);color:var(--am)}
+.warn{background:var(--aml);color:var(--am);border-radius:14px;padding:12px;font-size:17px;margin-bottom:.8rem;display:none}
+.hidden{display:none!important}
+.modo-ing .hd{background:#0F6E56}.modo-ing .num,.modo-ing .btn{background:#0F6E56}
 </style>
 </head>
 <body>
-<div class="app">
-  <div class="hd"><img src="icon-192.png" alt=""><div><h1>Combustible</h1><p>Mecchia Hnos. S.A.</p></div><span class="net" id="net"></span></div>
-  <div class="warn" id="warn-cfg">La app todavía no está conectada a la planilla. Las cargas se guardan en este celular y se envían cuando se conecte.</div>
-  <div class="card">
-    <div class="tabs"><button class="on" id="t-carga" onclick="tab('carga')">Carga a vehículo</button><button id="t-ing" onclick="tab('ingreso')">Ingreso al depósito</button></div>
-    <div class="fld"><label>Tu nombre</label><input id="nombre" autocomplete="name" placeholder="Nombre y apellido"></div>
-    <div class="fld"><label>Depósito</label><select id="deposito"></select></div>
-    <div id="f-carga">
-      <div class="fld"><label>Vehículo / máquina</label><select id="vehiculo" onchange="document.getElementById('veh-otro').classList.toggle('hidden',this.value!=='__otro')"></select>
-        <input id="veh-otro" class="hidden" placeholder="Escribí el vehículo" style="margin-top:6px"></div>
-    </div>
-    <div id="f-ing" class="hidden">
-      <div class="g2"><div class="fld"><label>Proveedor</label><input id="proveedor"></div><div class="fld"><label>Remito / factura</label><input id="remito"></div></div>
-      <div class="fld"><label>Precio por litro (opcional)</label><input id="precio" inputmode="decimal"></div>
-    </div>
-    <div class="fld"><label>Litros</label><input id="litros" class="litros" inputmode="decimal" placeholder="0"></div>
-    <div class="g2"><div class="fld"><label>Fecha</label><input type="date" id="fecha"></div><div class="fld"><label>Hora</label><input type="time" id="hora"></div></div>
-    <div class="fld"><label>Observaciones</label><input id="obs" placeholder="Opcional"></div>
-    <button class="btn" id="btn-env" onclick="registrar()">Registrar carga</button>
-    <div class="msg" id="msg"></div>
+<div class="app" id="app">
+  <div class="hd"><img src="icon-192.png" alt=""><div><h1 id="titulo">Cargar combustible</h1><p>Mecchia Hnos. S.A.</p></div><span class="net" id="net"></span></div>
+  <div class="warn" id="warn-cfg">Todavía no está conectada a la planilla. Lo que cargues queda guardado y se envía después.</div>
+
+  <div class="paso">
+    <div class="pt"><span class="num">1</span> ¿Quién carga?</div>
+    <div id="nombre-fijo" class="quien hidden"><span id="nombre-txt"></span><button class="link" onclick="cambiarNombre()">Cambiar</button></div>
+    <input id="nombre" class="big" autocomplete="name" placeholder="Tu nombre">
   </div>
-  <div class="card">
-    <div class="st">Mis últimos registros</div>
+
+  <div class="paso" id="paso-veh">
+    <div class="pt"><span class="num">2</span> ¿A qué vehículo?</div>
+    <div class="vehs" id="vehs"></div>
+    <input id="veh-otro" class="big hidden" placeholder="Escribí el vehículo" style="margin-top:10px">
+  </div>
+
+  <div class="paso hidden" id="paso-prov">
+    <div class="pt"><span class="num">2</span> ¿Quién lo trajo?</div>
+    <input id="proveedor" class="big" placeholder="Proveedor (ej. YPF)">
+    <input id="remito" class="big" placeholder="N° de remito (opcional)" style="margin-top:10px">
+  </div>
+
+  <div class="paso">
+    <div class="pt"><span class="num">3</span> ¿Cuántos litros?</div>
+    <input id="litros" class="litros" inputmode="decimal" placeholder="0">
+    <div class="lu">litros</div>
+  </div>
+
+  <button class="btn" id="btn-env" onclick="registrar()">REGISTRAR</button>
+  <div class="err" id="err"></div>
+
+  <div class="extra">
+    <span>Depósito: <b id="dep-txt"></b></span>
+    <button class="link" onclick="mostrarMas()">Otra fecha / nota</button>
+  </div>
+  <div id="mas" class="hidden">
+    <select id="deposito" class="mini"></select>
+    <input type="date" id="fecha" class="mini">
+    <input type="time" id="hora" class="mini">
+    <input id="obs" class="mini" placeholder="Nota (opcional)">
+  </div>
+
+  <div class="hist" style="margin-top:1rem">
+    <h2>Mis últimas cargas</h2>
     <div id="lista"></div>
-    <button class="btn sec" onclick="enviarPendientes(true)">Reintentar envío de pendientes</button>
+    <button class="link" onclick="enviarPendientes(true)">Reenviar pendientes</button>
+  </div>
+  <div class="extra" style="justify-content:center;margin-top:1.2rem">
+    <button class="link" id="btn-modo" onclick="cambiarModo()">Registrar ingreso de combustible al depósito</button>
   </div>
 </div>
+
+<div class="ok" id="ok"><div class="tick" id="ok-tick">✓</div><div class="t1" id="ok-t1"></div><div class="t2" id="ok-t2"></div><button onclick="document.getElementById('ok').classList.remove('show')">Listo</button></div>
+
 <script src="../config.js"></script>
 <script>
 {
@@ -82,57 +119,60 @@ const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hoy=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 const ahora=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
-let modo='carga';
-window.tab=function(m){modo=m;$('t-carga').classList.toggle('on',m==='carga');$('t-ing').classList.toggle('on',m==='ingreso');$('f-carga').classList.toggle('hidden',m!=='carga');$('f-ing').classList.toggle('hidden',m!=='ingreso');$('btn-env').textContent=m==='carga'?'Registrar carga':'Registrar ingreso';$('msg').className='msg';};
+let modo='carga',veh='';
+function pintarNombre(){const n=LS.get('comb_nombre','');$('nombre-fijo').classList.toggle('hidden',!n);$('nombre').classList.toggle('hidden',!!n);$('nombre-txt').textContent=n;$('nombre').value=n;}
+window.cambiarNombre=function(){LS.set('comb_nombre','');pintarNombre();$('nombre').focus();};
+window.mostrarMas=function(){$('mas').classList.toggle('hidden');};
+window.cambiarModo=function(){modo=modo==='carga'?'ingreso':'carga';document.body.classList.toggle('modo-ing',modo==='ingreso');
+  $('titulo').textContent=modo==='carga'?'Cargar combustible':'Ingreso al depósito';$('paso-veh').classList.toggle('hidden',modo!=='carga');$('paso-prov').classList.toggle('hidden',modo!=='ingreso');
+  $('btn-modo').textContent=modo==='carga'?'Registrar ingreso de combustible al depósito':'Volver a cargar combustible a un vehículo';window.scrollTo(0,0);};
+window.elegir=function(v,b){veh=v;document.querySelectorAll('.veh').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('veh-otro').classList.toggle('hidden',v!=='__otro');if(v==='__otro')$('veh-otro').focus();else $('litros').focus();};
 function llenarConfig(){
   const c=LS.get('comb_cfg',{depositos:['Depósito principal'],vehiculos:[]});
-  const dep=LS.get('comb_dep','');
+  const dep=LS.get('comb_dep',c.depositos[0]||'');
   $('deposito').innerHTML=c.depositos.map(d=>`<option${d===dep?' selected':''}>${esc(d)}</option>`).join('');
-  const v=$('vehiculo').value;
-  $('vehiculo').innerHTML='<option value="">— Elegí el vehículo —</option>'+c.vehiculos.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('')+'<option value="__otro">Otro…</option>';
+  $('dep-txt').textContent=$('deposito').value;
+  $('vehs').innerHTML=c.vehiculos.map(v=>`<button class="veh${v===veh?' on':''}" onclick="elegir(this.dataset.v,this)" data-v="${esc(v)}">${esc(v)}</button>`).join('')+`<button class="veh${veh==='__otro'?' on':''}" onclick="elegir('__otro',this)">Otro…</button>`;
 }
-async function cargarConfig(){
-  if(!API())return;
-  try{const r=await fetch(API()+'?clave='+encodeURIComponent(CLAVE()));const j=await r.json();if(j.ok){LS.set('comb_cfg',j.config);llenarConfig();}}catch(e){}
-}
-function estadoRed(){const p=LS.get('comb_cola',[]).filter(x=>!x.enviado).length;$('net').textContent=(navigator.onLine?'En línea':'Sin señal')+(p?' · '+p+' pend.':'');$('warn-cfg').style.display=API()?'none':'block';}
+$('deposito').addEventListener('change',()=>{LS.set('comb_dep',$('deposito').value);$('dep-txt').textContent=$('deposito').value;});
+async function cargarConfig(){if(!API())return;try{const r=await fetch(API()+'?clave='+encodeURIComponent(CLAVE()));const j=await r.json();if(j.ok){LS.set('comb_cfg',j.config);llenarConfig();}}catch(e){}}
+function estadoRed(){const p=LS.get('comb_cola',[]).filter(x=>!x.enviado).length;$('net').textContent=(navigator.onLine?'Con señal':'Sin señal')+(p?' · '+p+' sin enviar':'');$('warn-cfg').style.display=API()?'none':'block';}
 function render(){
-  const a=LS.get('comb_cola',[]).slice(-15).reverse();
-  $('lista').innerHTML=a.length?a.map(x=>`<div class="it"><div>${x.tipo==='ingreso'?'Ingreso · '+esc(x.proveedor||x.deposito):esc(x.vehiculo)}<br><small>${x.fecha.split('-').reverse().join('/')} ${esc(x.hora)} · ${esc(x.nombre)}</small></div><div style="text-align:right"><div class="l">${x.tipo==='ingreso'?'+':''}${esc(x.litros)} L</div><span class="bd ${x.enviado?'ok':'pend'}">${x.enviado?'Enviado':'Pendiente'}</span></div></div>`).join(''):'<div style="color:#999;font-size:14px">Todavía no registraste nada en este celular.</div>';
+  const a=LS.get('comb_cola',[]).slice(-10).reverse();
+  $('lista').innerHTML=a.length?a.map(x=>`<div class="it"><div>${x.tipo==='ingreso'?'Ingreso · '+esc(x.proveedor||'proveedor'):esc(x.vehiculo)}<br><small>${x.fecha.split('-').reverse().join('/')} ${esc(x.hora)}</small></div><div style="text-align:right"><div class="l">${x.tipo==='ingreso'?'+':''}${esc(x.litros)} L</div><span class="bd ${x.enviado?'ok2':'pend'}">${x.enviado?'Enviado':'Sin enviar'}</span></div></div>`).join(''):'<div style="color:#888;font-size:17px">Todavía no cargaste nada en este celular.</div>';
   estadoRed();
 }
-async function enviar(x){
-  if(!API())return false;
-  try{const r=await fetch(API(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...x,clave:CLAVE()})});const j=await r.json();return !!j.ok;}catch(e){return false;}
-}
+async function enviar(x){if(!API())return false;try{const r=await fetch(API(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...x,clave:CLAVE()})});const j=await r.json();return !!j.ok;}catch(e){return false;}}
 let enviando=false;
 window.enviarPendientes=async function(manual){
-  if(enviando)return;enviando=true;
-  const a=LS.get('comb_cola',[]);let ok=0,fal=0;
-  for(const x of a.filter(y=>!y.enviado)){if(await enviar(x)){x.enviado=true;ok++;LS.set('comb_cola',a);}else fal++;}
-  enviando=false;render();
-  if(manual){$('msg').className='msg '+(fal?'pend':'ok');$('msg').textContent=fal?`${fal} siguen pendientes. Se reintenta solo cuando haya señal.`:(ok?`${ok} enviados.`:'No hay pendientes.');}
+  if(enviando)return;enviando=true;const a=LS.get('comb_cola',[]);let fal=0;
+  for(const x of a.filter(y=>!y.enviado)){if(await enviar(x)){x.enviado=true;LS.set('comb_cola',a);}else fal++;}
+  enviando=false;render();if(manual&&fal){$('err').style.display='block';$('err').textContent=fal+' siguen sin enviar. Se envían solas cuando haya señal.';}
 };
+function error(t){$('err').style.display='block';$('err').textContent=t;}
 window.registrar=async function(){
-  const nombre=$('nombre').value.trim(),dep=$('deposito').value,lit=parseFloat($('litros').value.replace(',','.'));
-  const m=$('msg');
-  if(!nombre){m.className='msg err';m.textContent='Escribí tu nombre.';return;}
-  if(!lit||lit<=0){m.className='msg err';m.textContent='Cargá los litros.';return;}
-  let veh='';
-  if(modo==='carga'){veh=$('vehiculo').value==='__otro'?$('veh-otro').value.trim():$('vehiculo').value;if(!veh){m.className='msg err';m.textContent='Elegí el vehículo o máquina.';return;}}
-  const x={id:Date.now()+'-'+Math.random().toString(36).slice(2,7),tipo:modo,nombre,deposito:dep,vehiculo:veh,litros:lit,fecha:$('fecha').value||hoy(),hora:$('hora').value||ahora(),obs:$('obs').value.trim(),proveedor:$('proveedor').value.trim(),remito:$('remito').value.trim(),precio:$('precio').value.trim(),enviado:false};
-  LS.set('comb_nombre',nombre);LS.set('comb_dep',dep);
+  $('err').style.display='none';
+  let nombre=LS.get('comb_nombre','')||$('nombre').value.trim();
+  const lit=parseFloat($('litros').value.replace(',','.'));
+  if(!nombre){error('Escribí tu nombre (paso 1).');return;}
+  let v='';
+  if(modo==='carga'){v=veh==='__otro'?$('veh-otro').value.trim():veh;if(!v){error('Elegí el vehículo (paso 2).');return;}}
+  if(!lit||lit<=0){error('Escribí los litros (paso 3).');return;}
+  LS.set('comb_nombre',nombre);pintarNombre();
+  const x={id:Date.now()+'-'+Math.random().toString(36).slice(2,7),tipo:modo,nombre,deposito:$('deposito').value,vehiculo:v,litros:lit,fecha:$('fecha').value||hoy(),hora:$('hora').value||ahora(),obs:$('obs').value.trim(),proveedor:$('proveedor').value.trim(),remito:$('remito').value.trim(),enviado:false};
   const a=LS.get('comb_cola',[]);a.push(x);LS.set('comb_cola',a.slice(-300));
-  $('btn-env').disabled=true;
+  $('btn-env').disabled=true;$('btn-env').textContent='Enviando…';
   const ok=await enviar(x);
   if(ok){const b=LS.get('comb_cola',[]);const y=b.find(z=>z.id===x.id);if(y)y.enviado=true;LS.set('comb_cola',b);}
-  $('btn-env').disabled=false;
-  m.className='msg '+(ok?'ok':'pend');m.textContent=ok?`✓ ${lit} L registrados${veh?' en '+veh:''}.`:'Guardado en el celular. Se envía solo cuando haya señal.';
-  ['litros','obs','veh-otro','proveedor','remito','precio'].forEach(k=>$(k).value='');$('hora').value=ahora();
+  $('btn-env').disabled=false;$('btn-env').textContent='REGISTRAR';
+  const o=$('ok');o.className='ok show '+(ok?'verde':'naranja');$('ok-tick').textContent=ok?'✓':'⏳';
+  $('ok-t1').textContent=lit.toLocaleString('es-AR')+' litros'+(v?' · '+v:'');
+  $('ok-t2').textContent=ok?'Registrado. ¡Gracias!':'Guardado en el celular. Se envía solo cuando haya señal.';
+  ['litros','obs','veh-otro','proveedor','remito'].forEach(k=>$(k).value='');$('fecha').value='';$('hora').value='';$('mas').classList.add('hidden');
+  veh='';document.querySelectorAll('.veh').forEach(b=>b.classList.remove('on'));$('veh-otro').classList.add('hidden');
   render();
 };
-$('nombre').value=LS.get('comb_nombre','');$('fecha').value=hoy();$('hora').value=ahora();
-llenarConfig();render();cargarConfig().then(()=>enviarPendientes(false));
+pintarNombre();llenarConfig();render();cargarConfig().then(()=>enviarPendientes(false));
 window.addEventListener('online',()=>{estadoRed();enviarPendientes(false);});window.addEventListener('offline',estadoRed);
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 }
