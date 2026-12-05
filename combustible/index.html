@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Combustible Mecchia Hnos</title>
+<meta name="theme-color" content="#C0392B">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Combustible">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--r:#C0392B;--rd:#962d22;--rl:#fdecea;--g:#0F6E56;--gl:#d4ede5;--am:#B9650B;--aml:#fef3e0;--bd:rgba(0,0,0,.12)}
+body{font-family:Arial,sans-serif;background:#f3f3f3;color:#1a1a1a;font-size:16px}
+.app{max-width:520px;margin:0 auto;padding:.6rem .6rem 3rem}
+.hd{display:flex;align-items:center;gap:10px;background:var(--r);color:#fff;border-radius:14px;padding:.8rem 1rem;margin-bottom:.7rem}
+.hd img{width:48px;height:48px;border-radius:50%;background:#fff}
+.hd h1{font-size:20px;line-height:1.1}.hd p{font-size:12px;opacity:.85}
+.net{margin-left:auto;font-size:11px;font-weight:700;background:rgba(255,255,255,.2);border-radius:20px;padding:3px 8px;white-space:nowrap}
+.card{background:#fff;border-radius:14px;border:0.5px solid var(--bd);padding:1rem;margin-bottom:.7rem}
+.tabs{display:flex;gap:6px;margin-bottom:.9rem}
+.tabs button{flex:1;font:700 14px Arial;padding:10px;border-radius:10px;border:0.5px solid var(--bd);background:#f4f4f4;color:#555;cursor:pointer}
+.tabs button.on{background:var(--r);color:#fff;border-color:var(--r)}
+.fld{display:flex;flex-direction:column;gap:4px;margin-bottom:.75rem}
+.fld label{font-size:12px;font-weight:700;color:#777;text-transform:uppercase;letter-spacing:.03em}
+.fld input,.fld select{font:16px Arial;padding:12px;border:1px solid #ccc;border-radius:10px;background:#fafafa;width:100%;-webkit-appearance:none;color:#1a1a1a}
+.fld input:focus,.fld select:focus{outline:none;border-color:var(--r);background:#fff}
+.litros{font-size:34px!important;font-weight:700;text-align:center;padding:14px!important}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{display:block;width:100%;font:700 17px Arial;padding:16px;border:none;border-radius:12px;background:var(--r);color:#fff;cursor:pointer}
+.btn:active{background:var(--rd)}
+.btn.sec{background:#fff;color:#555;border:1px solid #ccc;font-size:14px;padding:11px;margin-top:.5rem}
+.msg{display:none;margin-top:.7rem;padding:12px;border-radius:10px;font-weight:700;text-align:center}
+.msg.ok{display:block;background:var(--gl);color:var(--g)}.msg.pend{display:block;background:var(--aml);color:var(--am)}.msg.err{display:block;background:var(--rl);color:var(--r)}
+.st{font-size:14px;font-weight:700;margin-bottom:.5rem}
+.it{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:0.5px solid var(--bd);font-size:14px}
+.it .l{font-weight:700;font-size:16px;white-space:nowrap}
+.it small{color:#888}
+.bd{font-size:11px;font-weight:700;border-radius:10px;padding:2px 7px;white-space:nowrap}
+.bd.ok{background:var(--gl);color:var(--g)}.bd.pend{background:var(--aml);color:var(--am)}
+.warn{background:var(--aml);color:var(--am);border-radius:10px;padding:10px;font-size:13px;margin-bottom:.7rem;display:none}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="hd"><img src="icon-192.png" alt=""><div><h1>Combustible</h1><p>Mecchia Hnos. S.A.</p></div><span class="net" id="net"></span></div>
+  <div class="warn" id="warn-cfg">La app todavía no está conectada a la planilla. Las cargas se guardan en este celular y se envían cuando se conecte.</div>
+  <div class="card">
+    <div class="tabs"><button class="on" id="t-carga" onclick="tab('carga')">Carga a vehículo</button><button id="t-ing" onclick="tab('ingreso')">Ingreso al depósito</button></div>
+    <div class="fld"><label>Tu nombre</label><input id="nombre" autocomplete="name" placeholder="Nombre y apellido"></div>
+    <div class="fld"><label>Depósito</label><select id="deposito"></select></div>
+    <div id="f-carga">
+      <div class="fld"><label>Vehículo / máquina</label><select id="vehiculo" onchange="document.getElementById('veh-otro').classList.toggle('hidden',this.value!=='__otro')"></select>
+        <input id="veh-otro" class="hidden" placeholder="Escribí el vehículo" style="margin-top:6px"></div>
+    </div>
+    <div id="f-ing" class="hidden">
+      <div class="g2"><div class="fld"><label>Proveedor</label><input id="proveedor"></div><div class="fld"><label>Remito / factura</label><input id="remito"></div></div>
+      <div class="fld"><label>Precio por litro (opcional)</label><input id="precio" inputmode="decimal"></div>
+    </div>
+    <div class="fld"><label>Litros</label><input id="litros" class="litros" inputmode="decimal" placeholder="0"></div>
+    <div class="g2"><div class="fld"><label>Fecha</label><input type="date" id="fecha"></div><div class="fld"><label>Hora</label><input type="time" id="hora"></div></div>
+    <div class="fld"><label>Observaciones</label><input id="obs" placeholder="Opcional"></div>
+    <button class="btn" id="btn-env" onclick="registrar()">Registrar carga</button>
+    <div class="msg" id="msg"></div>
+  </div>
+  <div class="card">
+    <div class="st">Mis últimos registros</div>
+    <div id="lista"></div>
+    <button class="btn sec" onclick="enviarPendientes(true)">Reintentar envío de pendientes</button>
+  </div>
+</div>
+<script src="../config.js"></script>
+<script>
+{
+const API=()=>window.COMB_API||'',CLAVE=()=>window.COMB_CLAVE||'';
+const LS={get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hoy=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+const ahora=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
+let modo='carga';
+window.tab=function(m){modo=m;$('t-carga').classList.toggle('on',m==='carga');$('t-ing').classList.toggle('on',m==='ingreso');$('f-carga').classList.toggle('hidden',m!=='carga');$('f-ing').classList.toggle('hidden',m!=='ingreso');$('btn-env').textContent=m==='carga'?'Registrar carga':'Registrar ingreso';$('msg').className='msg';};
+function llenarConfig(){
+  const c=LS.get('comb_cfg',{depositos:['Depósito principal'],vehiculos:[]});
+  const dep=LS.get('comb_dep','');
+  $('deposito').innerHTML=c.depositos.map(d=>`<option${d===dep?' selected':''}>${esc(d)}</option>`).join('');
+  const v=$('vehiculo').value;
+  $('vehiculo').innerHTML='<option value="">— Elegí el vehículo —</option>'+c.vehiculos.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('')+'<option value="__otro">Otro…</option>';
+}
+async function cargarConfig(){
+  if(!API())return;
+  try{const r=await fetch(API()+'?clave='+encodeURIComponent(CLAVE()));const j=await r.json();if(j.ok){LS.set('comb_cfg',j.config);llenarConfig();}}catch(e){}
+}
+function estadoRed(){const p=LS.get('comb_cola',[]).filter(x=>!x.enviado).length;$('net').textContent=(navigator.onLine?'En línea':'Sin señal')+(p?' · '+p+' pend.':'');$('warn-cfg').style.display=API()?'none':'block';}
+function render(){
+  const a=LS.get('comb_cola',[]).slice(-15).reverse();
+  $('lista').innerHTML=a.length?a.map(x=>`<div class="it"><div>${x.tipo==='ingreso'?'Ingreso · '+esc(x.proveedor||x.deposito):esc(x.vehiculo)}<br><small>${x.fecha.split('-').reverse().join('/')} ${esc(x.hora)} · ${esc(x.nombre)}</small></div><div style="text-align:right"><div class="l">${x.tipo==='ingreso'?'+':''}${esc(x.litros)} L</div><span class="bd ${x.enviado?'ok':'pend'}">${x.enviado?'Enviado':'Pendiente'}</span></div></div>`).join(''):'<div style="color:#999;font-size:14px">Todavía no registraste nada en este celular.</div>';
+  estadoRed();
+}
+async function enviar(x){
+  if(!API())return false;
+  try{const r=await fetch(API(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...x,clave:CLAVE()})});const j=await r.json();return !!j.ok;}catch(e){return false;}
+}
+let enviando=false;
+window.enviarPendientes=async function(manual){
+  if(enviando)return;enviando=true;
+  const a=LS.get('comb_cola',[]);let ok=0,fal=0;
+  for(const x of a.filter(y=>!y.enviado)){if(await enviar(x)){x.enviado=true;ok++;LS.set('comb_cola',a);}else fal++;}
+  enviando=false;render();
+  if(manual){$('msg').className='msg '+(fal?'pend':'ok');$('msg').textContent=fal?`${fal} siguen pendientes. Se reintenta solo cuando haya señal.`:(ok?`${ok} enviados.`:'No hay pendientes.');}
+};
+window.registrar=async function(){
+  const nombre=$('nombre').value.trim(),dep=$('deposito').value,lit=parseFloat($('litros').value.replace(',','.'));
+  const m=$('msg');
+  if(!nombre){m.className='msg err';m.textContent='Escribí tu nombre.';return;}
+  if(!lit||lit<=0){m.className='msg err';m.textContent='Cargá los litros.';return;}
+  let veh='';
+  if(modo==='carga'){veh=$('vehiculo').value==='__otro'?$('veh-otro').value.trim():$('vehiculo').value;if(!veh){m.className='msg err';m.textContent='Elegí el vehículo o máquina.';return;}}
+  const x={id:Date.now()+'-'+Math.random().toString(36).slice(2,7),tipo:modo,nombre,deposito:dep,vehiculo:veh,litros:lit,fecha:$('fecha').value||hoy(),hora:$('hora').value||ahora(),obs:$('obs').value.trim(),proveedor:$('proveedor').value.trim(),remito:$('remito').value.trim(),precio:$('precio').value.trim(),enviado:false};
+  LS.set('comb_nombre',nombre);LS.set('comb_dep',dep);
+  const a=LS.get('comb_cola',[]);a.push(x);LS.set('comb_cola',a.slice(-300));
+  $('btn-env').disabled=true;
+  const ok=await enviar(x);
+  if(ok){const b=LS.get('comb_cola',[]);const y=b.find(z=>z.id===x.id);if(y)y.enviado=true;LS.set('comb_cola',b);}
+  $('btn-env').disabled=false;
+  m.className='msg '+(ok?'ok':'pend');m.textContent=ok?`✓ ${lit} L registrados${veh?' en '+veh:''}.`:'Guardado en el celular. Se envía solo cuando haya señal.';
+  ['litros','obs','veh-otro','proveedor','remito','precio'].forEach(k=>$(k).value='');$('hora').value=ahora();
+  render();
+};
+$('nombre').value=LS.get('comb_nombre','');$('fecha').value=hoy();$('hora').value=ahora();
+llenarConfig();render();cargarConfig().then(()=>enviarPendientes(false));
+window.addEventListener('online',()=>{estadoRed();enviarPendientes(false);});window.addEventListener('offline',estadoRed);
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
