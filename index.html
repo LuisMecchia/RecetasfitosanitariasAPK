@@ -294,15 +294,16 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.s
     <div id="fz-form-prod">
       <div class="g2" style="margin-bottom:7px">
         <div class="fld"><label>Fecha</label><input type="date" id="fzp-fecha"></div>
-        <div class="fld"><label>Cultivo</label><select id="fzp-cult"><option>Alfalfa</option><option>Moha</option><option>Otro</option></select></div>
+        <div class="fld"><label>Cultivo</label><select id="fzp-cult" onchange="document.getElementById('fzp-camp').value=this.value==='Moha'?'2024/25':'2026/27'"><option>Alfalfa</option><option>Moha</option><option>Otro</option></select></div>
       </div>
+      <div class="fld" style="margin-bottom:7px"><label>Campaña</label><input type="text" id="fzp-camp" value="2026/27" list="dl-camp"></div>
       <div class="g2" style="margin-bottom:7px">
         <div class="fld"><label>Lote</label><input type="text" id="fzp-lote" list="fz-dl-lote" value="HERMES L1"></div>
         <div class="fld"><label>N° de corte</label><input type="text" inputmode="numeric" id="fzp-corte" placeholder="1, 2, 3..."></div>
       </div>
       <div class="g2" style="margin-bottom:7px">
         <div class="fld"><label>Rollos producidos</label><input type="text" inputmode="numeric" id="fzp-cant"></div>
-        <div class="fld"><label>Peso prom. (kg/rollo, opcional)</label><input type="text" inputmode="decimal" id="fzp-peso"></div>
+        <div class="fld"><label>Kg aprox. por rollo</label><input type="text" inputmode="decimal" id="fzp-peso"></div>
       </div>
       <div class="fld" style="margin-bottom:9px"><label>Observaciones</label><input type="text" id="fzp-obs" placeholder="Calidad, humedad, enrolladora..."></div>
       <button class="bprint" onclick="fzGuardar('prod')"><i class="ti ti-plus"></i> Registrar producción</button>
@@ -316,6 +317,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.s
         <div class="fld"><label>Cultivo</label><select id="fzs-cult"><option>Alfalfa</option><option>Moha</option><option>Otro</option></select></div>
         <div class="fld"><label>Rollos</label><input type="text" inputmode="numeric" id="fzs-cant"></div>
       </div>
+      <div class="fld" style="margin-bottom:7px"><label>Kg aprox. por rollo (vacío = promedio de producción)</label><input type="text" inputmode="decimal" id="fzs-peso"></div>
       <div class="fld" style="margin-bottom:7px"><label>Comprador / destino</label><input type="text" id="fzs-dest" list="fz-dl-dest"></div>
       <div class="g2" style="margin-bottom:7px">
         <div class="fld"><label>Precio por rollo</label><input type="text" inputmode="decimal" id="fzs-precio" placeholder="opcional"></div>
@@ -1081,31 +1083,36 @@ window.fzGuardar=function(t){
   const cant=parseInt(g(pre+'cant'),10);if(!cant||cant<=0){alert('Cargá la cantidad de rollos.');return;}
   const fecha=g(pre+'fecha');if(!fecha){alert('Cargá la fecha.');return;}
   const m={id:Date.now(),tipo:t,fecha,cultivo:g(pre+'cult'),cant,obs:g(pre+'obs'),savedAt:new Date().toISOString()};
-  if(t==='prod'){m.lote=g('fzp-lote');m.corte=g('fzp-corte');m.peso=g('fzp-peso');}
-  else{m.subtipo=g('fzs-tipo');m.dest=g('fzs-dest');m.precio=g('fzs-precio');m.moneda=g('fzs-mon');
+  if(t==='prod'){m.lote=g('fzp-lote');m.corte=g('fzp-corte');m.peso=g('fzp-peso');m.campana=g('fzp-camp');}
+  else{m.peso=g('fzs-peso');m.subtipo=g('fzs-tipo');m.dest=g('fzs-dest');m.precio=g('fzs-precio');m.moneda=g('fzs-mon');
     const st=fzStock()[m.cultivo]||{stock:0};if(cant>st.stock&&!confirm('Salen '+cant+' rollos de '+m.cultivo+' pero el stock es '+st.stock+'. ¿Registrar igual?'))return;}
   const a=fzLoad();a.push(m);fzSave(a);
-  ['cant','obs'].concat(t==='prod'?['peso']:['dest','precio']).forEach(k=>document.getElementById(pre+k).value='');
+  ['cant','obs'].concat(t==='prod'?['peso']:['dest','precio','peso']).forEach(k=>document.getElementById(pre+k).value='');
   fzRender();
 };
 window.fzBorrar=function(id){if(!confirm('¿Eliminar este movimiento?'))return;fzSave(fzLoad().filter(x=>x.id!==id));fzRender();};
-function fzStock(){const s={};fzLoad().forEach(m=>{const c=s[m.cultivo]=s[m.cultivo]||{prod:0,sal:0,vend:0,ing:{},stock:0};if(m.tipo==='prod')c.prod+=m.cant;else{c.sal+=m.cant;if(m.subtipo==='Venta'){c.vend+=m.cant;const p=parseFloat(String(m.precio).replace(',','.'));if(p)c.ing[m.moneda||'$']=(c.ing[m.moneda||'$']||0)+p*m.cant;}}c.stock=c.prod-c.sal;});return s;}
+const pk=v=>parseFloat(String(v||'').replace(',','.'))||0;
+function fzStock(){const s={};const ms=fzLoad();
+  ms.forEach(m=>{const c=s[m.cultivo]=s[m.cultivo]||{prod:0,sal:0,vend:0,ing:{},stock:0,kgP:0,nP:0,kgS:0,camps:new Set()};if(m.tipo==='prod'&&pk(m.peso)){c.kgP+=pk(m.peso)*m.cant;c.nP+=m.cant;}if(m.tipo==='prod'&&m.campana)c.camps.add(m.campana);});
+  Object.values(s).forEach(c=>c.prom=c.nP?c.kgP/c.nP:0);
+  ms.forEach(m=>{const c=s[m.cultivo];if(m.tipo==='prod')c.prod+=m.cant;else{c.kgS+=(pk(m.peso)||c.prom)*m.cant;c.sal+=m.cant;if(m.subtipo==='Venta'){c.vend+=m.cant;const p=parseFloat(String(m.precio).replace(',','.'));if(p)c.ing[m.moneda||'$']=(c.ing[m.moneda||'$']||0)+p*m.cant;}}c.stock=c.prod-c.sal;});
+  Object.values(s).forEach(c=>{const kgTot=c.nP?c.kgP+(c.prod-c.nP)*c.prom:0;c.kgStock=Math.max(0,kgTot-c.kgS);});return s;}
 window.fzStock=fzStock;
 const fd=d=>d?new Date(d+'T12:00').toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit',year:'2-digit'}):'—';
 window.fzRender=function(){
   const st=fzStock();const cs=['Alfalfa','Moha'].concat(Object.keys(st).filter(k=>k!=='Alfalfa'&&k!=='Moha'));
-  document.getElementById('fz-stock').innerHTML=cs.map(c=>{const x=st[c]||{prod:0,sal:0,vend:0,ing:{},stock:0};return`<div class="fz-sc"><div class="k">Stock ${esc(c)}</div><div class="v">${x.stock}</div><div class="d">Producidos ${x.prod} · Salieron ${x.sal}${x.vend?' · Vendidos '+x.vend:''}${Object.entries(x.ing).map(([m,v])=>'<br>Ventas: '+m+' '+v.toLocaleString('es-AR',{maximumFractionDigits:0})).join('')}</div></div>`;}).join('');
+  document.getElementById('fz-stock').innerHTML=cs.map(c=>{const x=st[c]||{prod:0,sal:0,vend:0,ing:{},stock:0,kgStock:0};return`<div class="fz-sc"><div class="k">Stock ${esc(c)}</div><div class="v">${x.stock}</div><div class="d">${x.kgStock?'≈ '+Math.round(x.kgStock).toLocaleString('es-AR')+' kg'+(x.prom?' ('+Math.round(x.prom)+' kg/rollo)':'')+'<br>':''}${x.camps&&x.camps.size?'Campaña '+[...x.camps].join(', ')+'<br>':''}Producidos ${x.prod} · Salieron ${x.sal}${x.vend?' · Vendidos '+x.vend:''}${Object.entries(x.ing).map(([m,v])=>'<br>Ventas: '+m+' '+v.toLocaleString('es-AR',{maximumFractionDigits:0})).join('')}</div></div>`;}).join('');
   const f=document.getElementById('fz-fcult').value;
   const a=fzLoad().filter(m=>!f||m.cultivo===f).sort((x,y)=>y.fecha.localeCompare(x.fecha)||y.id-x.id);
-  document.getElementById('fz-list').innerHTML=a.length?a.map(m=>`<div class="fz-mov"><div class="q ${m.tipo==='prod'?'in':'out'}">${m.tipo==='prod'?'+':'−'}${m.cant}</div><div class="m"><b>${fd(m.fecha)} · ${m.tipo==='prod'?'Producción':esc(m.subtipo)} · ${esc(m.cultivo)}</b><br>${m.tipo==='prod'?esc(m.lote||'')+(m.corte?' · Corte '+esc(m.corte):'')+(m.peso?' · '+esc(m.peso)+' kg/rollo':''):esc(m.dest||'')+(m.precio?' · '+esc(m.moneda)+' '+esc(m.precio)+'/rollo':'')}${m.obs?'<br>'+esc(m.obs):''}</div><button class="bdel" onclick="fzBorrar(${m.id})" aria-label="Eliminar">✕</button></div>`).join(''):'<div class="hist-empty">Todavía no hay movimientos.</div>';
+  document.getElementById('fz-list').innerHTML=a.length?a.map(m=>`<div class="fz-mov"><div class="q ${m.tipo==='prod'?'in':'out'}">${m.tipo==='prod'?'+':'−'}${m.cant}</div><div class="m"><b>${fd(m.fecha)} · ${m.tipo==='prod'?'Producción':esc(m.subtipo)} · ${esc(m.cultivo)}</b><br>${m.tipo==='prod'?esc(m.lote||'')+(m.campana?' · '+esc(m.campana):'')+(m.corte?' · Corte '+esc(m.corte):'')+(m.peso?' · ≈'+esc(m.peso)+' kg/rollo':''):esc(m.dest||'')+(m.peso?' · ≈'+esc(m.peso)+' kg/rollo':'')+(m.precio?' · '+esc(m.moneda)+' '+esc(m.precio)+'/rollo':'')}${m.obs?'<br>'+esc(m.obs):''}</div><button class="bdel" onclick="fzBorrar(${m.id})" aria-label="Eliminar">✕</button></div>`).join(''):'<div class="hist-empty">Todavía no hay movimientos.</div>';
   const ds=[...new Set(fzLoad().map(m=>m.dest).filter(Boolean))];document.getElementById('fz-dl-dest').innerHTML=ds.map(d=>`<option value="${esc(d)}">`).join('');
   document.getElementById('fz-dl-lote').innerHTML=allLotes.map(l=>`<option value="${esc(l.name.replace(/_/g,' '))}">`).join('');
 };
 window.fzExport=function(){
   const a=fzLoad().sort((x,y)=>x.fecha.localeCompare(y.fecha));if(!a.length){alert('No hay movimientos.');return;}
-  const H=['Fecha','Movimiento','Tipo','Cultivo','Lote','N° corte','Rollos','Peso prom. (kg)','Comprador / destino','Precio por rollo','Moneda','Observaciones'];
+  const H=['Fecha','Movimiento','Tipo','Cultivo','Campaña','Lote','N° corte','Rollos','Kg aprox. por rollo','Comprador / destino','Precio por rollo','Moneda','Observaciones'];
   const e=v=>{v=v==null?'':String(v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
-  const rows=a.map(m=>[m.fecha.split('-').reverse().join('/'),m.tipo==='prod'?'Entrada':'Salida',m.tipo==='prod'?'Producción':m.subtipo,m.cultivo,m.lote||'',m.corte||'',m.tipo==='prod'?m.cant:-m.cant,m.peso||'',m.dest||'',m.precio||'',m.precio?m.moneda:'',m.obs||''].map(e).join(';'));
+  const rows=a.map(m=>[m.fecha.split('-').reverse().join('/'),m.tipo==='prod'?'Entrada':'Salida',m.tipo==='prod'?'Producción':m.subtipo,m.cultivo,m.campana||'',m.lote||'',m.corte||'',m.tipo==='prod'?m.cant:-m.cant,m.peso||'',m.dest||'',m.precio||'',m.precio?m.moneda:'',m.obs||''].map(e).join(';'));
   const blob=new Blob(['﻿'+H.join(';')+'\n'+rows.join('\n')],{type:'text/csv;charset=utf-8'});
   const l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download='forraje_'+hoy()+'.csv';document.body.appendChild(l);l.click();setTimeout(()=>l.remove(),500);
 };
