@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Combustible Mecchia Hnos</title>
-<meta name="theme-color" content="#C0392B">
+<meta name="theme-color" content="#0F6E56">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Combustible">
@@ -13,15 +13,15 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-:root{--r:#C0392B;--rd:#962d22;--rl:#fdecea;--g:#0F6E56;--gl:#d4ede5;--am:#B9650B;--aml:#fef3e0;--bd:rgba(0,0,0,.15)}
-body{font-family:Arial,sans-serif;background:#f3f3f3;color:#1a1a1a;font-size:20px;line-height:1.3}
+:root{--r:#0F6E56;--rd:#0a5241;--rl:#e8f5f0;--e:#C0392B;--el:#fdecea;--g:#0F6E56;--gl:#d4ede5;--am:#B9650B;--aml:#fef3e0;--bd:rgba(0,0,0,.15)}
+body{font-family:Arial,sans-serif;background:#e8e8e8;color:#1a1a1a;font-size:20px;line-height:1.3}
 button,input,select{font-family:Arial,sans-serif}
 .app{max-width:560px;margin:0 auto;padding:.7rem .7rem 3rem}
-.hd{display:flex;align-items:center;gap:12px;background:var(--r);color:#fff;border-radius:16px;padding:.9rem 1rem;margin-bottom:.8rem}
-.hd img{width:54px;height:54px;border-radius:50%;background:#fff}
+.hd{display:flex;align-items:center;gap:12px;background:var(--r);color:#fff;border-radius:14px;padding:1rem;margin-bottom:.8rem}
+.hd img{width:58px;height:58px;border-radius:50%;background:#fff;object-fit:cover;flex-shrink:0}
 .hd h1{font-size:26px;line-height:1.1}.hd p{font-size:15px;opacity:.9}
 .net{margin-left:auto;font-size:14px;font-weight:700;background:rgba(255,255,255,.22);border-radius:20px;padding:5px 10px;white-space:nowrap}
-.paso{background:#fff;border-radius:16px;border:1px solid var(--bd);padding:1rem;margin-bottom:.8rem}
+.paso{background:#fff;border-radius:14px;border:0.5px solid rgba(0,0,0,.12);padding:1rem;margin-bottom:.8rem}
 .pt{font-size:22px;font-weight:700;margin-bottom:.7rem;display:flex;align-items:center;gap:10px}
 .num{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:var(--r);color:#fff;font-size:20px;flex-shrink:0}
 input.big{width:100%;font-size:24px;padding:16px;border:2px solid #bbb;border-radius:14px;background:#fafafa;color:#1a1a1a}
@@ -38,7 +38,7 @@ input.big:focus{outline:none;border-color:var(--r);background:#fff}
 .btn:active{background:var(--rd)}.btn:disabled{opacity:.6}
 .extra{font-size:17px;color:#555;margin-top:.8rem;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
 .mini{font-size:18px;padding:10px;border:2px solid #ccc;border-radius:10px;background:#fafafa;width:100%;margin-top:6px}
-.err{display:none;margin-top:.8rem;padding:16px;border-radius:14px;font-size:20px;font-weight:700;text-align:center;background:var(--rl);color:var(--r)}
+.err{display:none;margin-top:.8rem;padding:16px;border-radius:14px;font-size:20px;font-weight:700;text-align:center;background:var(--el);color:var(--e)}
 .ok{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:2rem;text-align:center;color:#fff}
 .ok.show{display:flex}.ok.verde{background:var(--g)}.ok.naranja{background:var(--am)}
 .ok .tick{font-size:96px;line-height:1}.ok .t1{font-size:34px;font-weight:700}.ok .t2{font-size:22px}
@@ -52,12 +52,12 @@ input.big:focus{outline:none;border-color:var(--r);background:#fff}
 .bd.ok2{background:var(--gl);color:var(--g)}.bd.pend{background:var(--aml);color:var(--am)}
 .warn{background:var(--aml);color:var(--am);border-radius:14px;padding:12px;font-size:17px;margin-bottom:.8rem;display:none}
 .hidden{display:none!important}
-.modo-ing .hd{background:#0F6E56}.modo-ing .num,.modo-ing .btn{background:#0F6E56}
+.modo-ing .hd{background:#185FA5}.modo-ing .num,.modo-ing .btn{background:#185FA5}
 </style>
 </head>
 <body>
 <div class="app" id="app">
-  <div class="hd"><img src="icon-192.png" alt=""><div><h1 id="titulo">Cargar combustible</h1><p>Mecchia Hnos. S.A.</p></div><span class="net" id="net"></span></div>
+  <div class="hd"><img src="logo.png" alt="Mecchia Hnos. S.A."><div><h1 id="titulo">Cargar combustible</h1><p>Mecchia Hnos. S.A.</p></div><span class="net" id="net"></span></div>
   <div class="warn" id="warn-cfg">Todavía no está conectada a la planilla. Lo que cargues queda guardado y se envía después.</div>
 
   <div class="paso">
