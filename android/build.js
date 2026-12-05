@@ -18,7 +18,7 @@ const { TwaManifest, TwaGenerator, ConsoleLog, Config, JdkHelper, AndroidSdkTool
   const dir = path.resolve('twa');
   fs.mkdirSync(dir, { recursive: true });
   await new TwaGenerator().createTwaProject(dir, m, log);
-  const config = new Config(process.env.JAVA_HOME_17_X64, process.env.ANDROID_SDK_ROOT || process.env.ANDROID_HOME);
+  const config = new Config(process.env.JAVA_HOME_17_X64, process.env.ANDROID_HOME || process.env.ANDROID_SDK_ROOT);
   const jdk = new JdkHelper(process, config);
   const sdk = await AndroidSdkTools.create(process, config, jdk, log);
   if (!(await sdk.checkBuildTools())) await sdk.installBuildTools();

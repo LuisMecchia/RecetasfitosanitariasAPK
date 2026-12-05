@@ -16,11 +16,13 @@ jobs:
       - name: Compilar APK sin firmar
         working-directory: android
         run: |
+          [ -e "$ANDROID_HOME/bin" ] || sudo ln -s "$ANDROID_HOME/cmdline-tools/latest/bin" "$ANDROID_HOME/bin"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;36.1.0" >/dev/null
           npm i @bubblewrap/core@1.28.1
           node build.js
       - name: Guardar resultado en rama apk-out
         run: |
-          BT=$(ls -d $ANDROID_SDK_ROOT/build-tools/* | sort -V | tail -1)
+          BT=$ANDROID_HOME/build-tools/36.1.0
           mkdir -p /tmp/out
           cp android/combustible-unsigned-aligned.apk /tmp/out/
           cp $BT/lib/apksigner.jar /tmp/out/
