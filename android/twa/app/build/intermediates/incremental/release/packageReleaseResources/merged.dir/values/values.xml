@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <bool name="enableNotification">false</bool>
+    <bool name="enableSiteSettingsShortcut">true</bool>
+    <color name="backgroundColor">#F3F3F3</color>
+    <color name="colorPrimary">#C0392B</color>
+    <color name="colorPrimaryDark">#000000</color>
+    <color name="navigationColor">#000000</color>
+    <color name="navigationColorDark">#000000</color>
+    <color name="navigationDividerColor">#000000</color>
+    <color name="navigationDividerColorDark">#000000</color>
+    <color name="shortcut_background">#F5F5F5</color>
+    <integer name="splashScreenFadeOutDuration">300</integer>
+    <string name="appName" translatable="false">Combustible Mecchia Hnos</string>
+    <string name="assetStatements">
+    [{
+        \"relation\": [\"delegate_permission/common.handle_all_urls\"],
+        \"target\": {
+            \"namespace\": \"web\",
+            \"site\": \"https://luismecchia.github.io\"
+        }
+    }]
+    
+  </string>
+    <string name="fallbackType" translatable="false">customtabs</string>
+    <string name="fullScopeUrl" translatable="false">https://luismecchia.github.io/RecetasfitosanitariasAPK/combustible/</string>
+    <string name="generatorApp" translatable="false">unknown</string>
+    <string name="hostName" translatable="false">luismecchia.github.io</string>
+    <string name="launchUrl" translatable="false">https://luismecchia.github.io/RecetasfitosanitariasAPK/combustible/</string>
+    <string name="launcherName" translatable="false">Combustible</string>
+    <string name="orientation" translatable="false">portrait</string>
+    <string name="providerAuthority" translatable="false">io.github.luismecchia.combustible.fileprovider</string>
+    <string name="webManifestUrl" translatable="false">https://luismecchia.github.io/RecetasfitosanitariasAPK/combustible/manifest.json</string>
+</resources>
