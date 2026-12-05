@@ -1,7 +1,7 @@
 {
-  "name": "Maestro Aplicaciones App",
-  "short_name": "Mecchia Hnos",
-  "description": "Recetas de aplicación fitosanitaria — Mecchia Hnos. S.A.",
+  "name": "Maestro Agro — Mecchia Hnos. S.A.",
+  "short_name": "Maestro Agro",
+  "description": "Recetas fitosanitarias, combustible y forraje — Mecchia Hnos. S.A.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
