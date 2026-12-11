@@ -153,10 +153,10 @@ function llenarConfig(){
     {k:'pul',t:'💧 Pulverizadoras',rt:/pulveriz/i,rn:/(PULVERIZ|METALF?OR|JACTO|CAIMAN|PLA\s?MAP)/i},
     {k:'tra',t:'🚜 Tractores',rt:/tractor/i,rn:/(TRACTOR|FAHR|JOHN DEERE\s?\d{4}|\bJD\s?\d{4}|\bT[5-9][\.\s]?\d{3}|PAUNY|ZANELLO|DEUTZ|MASSEY|\bMF\s?\d)/i},
     {k:'cos',t:'🌾 Cosechadoras',rt:/cosechadora/i,rn:/(COSECHADORA|\bS\s?[5-9]\d0\b|AXIAL|VASSALLI|DON ROQUE|\bCR\s?\d)/i}];
-  const grupo=v=>{for(const g of GR){if(tp[v]?g.rt.test(tp[v]):g.rn.test(v))return g.k;}return '';};
+  GR.push({k:'otr',t:'🔧 Otros'});
+  const grupo=v=>{for(const g of GR){if(g.rt&&(tp[v]?g.rt.test(tp[v]):g.rn.test(v)))return g.k;}return 'otr';};
   const bt=v=>`<button class="veh${v===veh?' on':''}" onclick="elegir(this.dataset.v,this)" data-v="${esc(v)}">${esc(v)}</button>`;
-  const otros=vs.filter(v=>!grupo(v));
-  $('vehs').innerHTML=otros.map(bt).join('')+GR.map(g=>{const it=vs.filter(v=>grupo(v)===g.k);if(!it.length)return '';const ab=vgAbierto===g.k||it.indexOf(veh)>=0;
+  $('vehs').innerHTML=GR.map(g=>{const it=vs.filter(v=>grupo(v)===g.k);if(!it.length)return '';const ab=vgAbierto===g.k||it.indexOf(veh)>=0;
     return `<button class="vgrp${ab?' open':''}" onclick="toggleVeh('${g.k}')">${g.t} (${it.length}) <span>${ab?'▲':'▼'}</span></button><div class="vehs sub${ab?'':' hidden'}">${it.map(bt).join('')}</div>`;}).join('')+`<button class="veh${veh==='__otro'?' on':''}" onclick="elegir('__otro',this)">+ Agregar vehículo</button>`;
 }
 $('deposito').addEventListener('change',()=>{LS.set('comb_dep',$('deposito').value);$('dep-txt').textContent=$('deposito').value;});
