@@ -150,7 +150,8 @@ function llenarConfig(){
   const vs=c.vehiculos.slice();LS.get('comb_veh_extra',[]).forEach(v=>{if(!vs.some(w=>w.toLowerCase()===v.toLowerCase()))vs.push(v);});
   const tp=c.tipos||{};
   const GR=[{k:'cam',t:'🚙 Vehículos',rt:/camioneta|veh[ií]culo|auto/i,rn:/^(HILUX|RANGER|F ?100|AMAROK|S ?10|TORO|FRONTIER|SAVEIRO|KANGOO|PARTNER)\b/i},
-    {k:'tra',t:'🚜 Tractores',rt:/tractor/i,rn:/(TRACTOR|\bT[5-9][\.\s]?\d{3}|PAUNY|ZANELLO|DEUTZ|MASSEY|\bMF\s?\d)/i},
+    {k:'pul',t:'💧 Pulverizadoras',rt:/pulveriz/i,rn:/(PULVERIZ|METALFOR|METALOR|JACTO|CAIMAN|PLA\s?MAP)/i},
+    {k:'tra',t:'🚜 Tractores',rt:/tractor/i,rn:/(TRACTOR|JOHN DEERE\s?\d{4}|\bJD\s?\d{4}|\bT[5-9][\.\s]?\d{3}|PAUNY|ZANELLO|DEUTZ|MASSEY|\bMF\s?\d)/i},
     {k:'cos',t:'🌾 Cosechadoras',rt:/cosechadora/i,rn:/(COSECHADORA|\bS\s?[5-9]\d0\b|AXIAL|VASSALLI|DON ROQUE|\bCR\s?\d)/i}];
   const grupo=v=>{for(const g of GR){if(tp[v]?g.rt.test(tp[v]):g.rn.test(v))return g.k;}return '';};
   const bt=v=>`<button class="veh${v===veh?' on':''}" onclick="elegir(this.dataset.v,this)" data-v="${esc(v)}">${esc(v)}</button>`;
