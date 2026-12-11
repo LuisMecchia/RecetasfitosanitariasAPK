@@ -109,6 +109,17 @@ input.big:focus{outline:none;border-color:var(--r);background:#fff}
   <div class="extra" style="justify-content:center;margin-top:1.2rem">
     <button class="link" id="btn-modo" onclick="cambiarModo()">Registrar ingreso de combustible al depósito</button>
   </div>
+  <div class="paso" id="descargar" style="margin-top:1rem">
+    <div class="pt">📲 ¿Preferís tener la app en el celular?</div>
+    <p style="font-size:17px;color:#444;margin:.3rem 0 .8rem">Podés seguir usando este link, o instalar la app para abrirla con un toque.</p>
+    <div id="dl-android">
+      <a class="btn" href="../descargas/Combustible-Mecchia-Hnos.apk" download style="display:block;text-align:center;text-decoration:none">DESCARGAR APP (ANDROID)</a>
+      <p style="font-size:15px;color:#555;margin-top:.5rem">Abrí el archivo descargado y tocá <b>Instalar</b>. Si el celular pregunta, permití instalar apps de esta fuente.</p>
+    </div>
+    <div id="dl-ios" class="hidden" style="font-size:17px;line-height:1.4">
+      <b>iPhone:</b> en Safari tocá <b>Compartir</b> (cuadrado con flecha ↑) y elegí <b>Agregar a inicio</b> → <b>Agregar</b>.
+    </div>
+  </div>
 </div>
 
 <div class="ok" id="ok"><div class="tick" id="ok-tick">✓</div><div class="t1" id="ok-t1"></div><div class="t2" id="ok-t2"></div><button onclick="document.getElementById('ok').classList.remove('show')">Listo</button></div>
@@ -181,6 +192,8 @@ window.registrar=async function(){
   veh='';vgAbierto=false;document.querySelectorAll('.veh').forEach(b=>b.classList.remove('on'));$('veh-otro').classList.add('hidden');
   llenarConfig();render();
 };
+(function(){const sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone||document.referrer.startsWith('android-app://');if(sa){$('descargar').classList.add('hidden');return;}
+  if(/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)){$('dl-android').classList.add('hidden');$('dl-ios').classList.remove('hidden');}})();
 pintarNombre();llenarConfig();render();cargarConfig().then(()=>enviarPendientes(false));
 window.addEventListener('online',()=>{estadoRed();enviarPendientes(false);});window.addEventListener('offline',estadoRed);
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));

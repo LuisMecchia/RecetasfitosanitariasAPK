@@ -1,4 +1,4 @@
-const CACHE='combustible-v6';
+const CACHE='combustible-v7';
 const ASSETS=['./','./index.html','./manifest.json','./icon-192.png','./logo.png','./icon-512.png','./icon-maskable-512.png','../config.js'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
