@@ -33,7 +33,12 @@ input.big:focus{outline:none;border-color:var(--r);background:#fff}
 .vgrp{grid-column:1/-1;min-height:64px;font-size:20px;font-weight:700;border:2px solid var(--r);background:var(--rl);color:var(--r);border-radius:14px;padding:10px 16px;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
 .vgrp.open{background:var(--r);color:#fff}
 .vehs.sub{grid-column:1/-1;padding:10px;background:var(--rl);border-radius:14px}
-.veh.on{background:var(--r);color:#fff;border-color:var(--r)}
+.stk{display:flex;justify-content:space-between;align-items:flex-end;background:#fff;border:2px solid var(--r);border-radius:14px;padding:.7rem 1rem;margin-bottom:.8rem}
+.stk small{display:block;font-size:15px;color:#666}
+#stk-at{white-space:nowrap;margin-left:8px}
+.stk b{font-size:30px;color:var(--r)}
+.stk.bajo b{color:var(--e)}
+background:var(--r);color:#fff;border-color:var(--r)}
 .litros{width:100%;font-size:56px;font-weight:700;text-align:center;padding:14px;border:2px solid #bbb;border-radius:16px;background:#fafafa;color:#1a1a1a}
 .litros:focus{outline:none;border-color:var(--r);background:#fff}
 .lu{text-align:center;font-size:20px;color:#666;margin-top:4px}
@@ -61,6 +66,7 @@ input.big:focus{outline:none;border-color:var(--r);background:#fff}
 <body>
 <div class="app" id="app">
   <div class="hd"><img src="logo.png" alt="Mecchia Hnos. S.A."><div><h1 id="titulo">Cargar combustible</h1><p>Mecchia Hnos. S.A.</p></div><span class="net" id="net"></span></div>
+  <div class="stk hidden" id="stk"><div><small id="stk-dep">Stock disponible</small><b id="stk-l">—</b></div><small id="stk-at"></small></div>
   <div class="warn" id="warn-cfg">Todavía no está conectada a la planilla. Lo que cargues queda guardado y se envía después.</div>
 
   <div class="paso">
@@ -164,7 +170,13 @@ function llenarConfig(){
   $('vehs').innerHTML=GR.map(g=>{const it=vs.filter(v=>grupo(v)===g.k);if(!it.length)return '';const ab=vgAbierto===g.k||it.indexOf(veh)>=0;
     return `<button class="vgrp${ab?' open':''}" onclick="toggleVeh('${g.k}')">${g.t} (${it.length}) <span>${ab?'▲':'▼'}</span></button><div class="vehs sub${ab?'':' hidden'}">${it.map(bt).join('')}</div>`;}).join('')+`<button class="veh${veh==='__otro'?' on':''}" onclick="elegir('__otro',this)">+ Agregar vehículo</button>`;
 }
-$('deposito').addEventListener('change',()=>{LS.set('comb_dep',$('deposito').value);$('dep-txt').textContent=$('deposito').value;});
+$('deposito').addEventListener('change',()=>{LS.set('comb_dep',$('deposito').value);pintarStock();$('dep-txt').textContent=$('deposito').value;});
+function pintarStock(){const d=LS.get('comb_stock',null);if(!d)return;const dep=$('deposito').value||'Depósito principal';const o=d.st[dep];if(!o){$('stk').classList.add('hidden');return;}
+  $('stk').classList.remove('hidden');$('stk').classList.toggle('bajo',o<=0);$('stk-dep').textContent='Stock disponible · '+dep;$('stk-l').textContent=Math.round(o).toLocaleString('es-AR')+' L';
+  const t=new Date(d.at),hoyS=t.toDateString()===new Date().toDateString();$('stk-at').textContent='act. '+(hoyS?'':t.toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit'})+' ')+t.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',hour12:false});}
+async function cargarStock(){if(!API())return;try{const r=await fetch(API()+'?accion=datos&clave='+encodeURIComponent(CLAVE()));const j=await r.json();if(!j.ok)return;
+  const st={};(j.stock||[]).forEach(x=>st[x.deposito]=+x.inicial||0);(j.ingresos||[]).forEach(i=>{const k=i['Depósito'];st[k]=(st[k]||0)+(+i['Litros']||0);});(j.cargas||[]).forEach(c=>{const k=c['Depósito'];st[k]=(st[k]||0)-(+c['Litros']||0);});
+  LS.set('comb_stock',{st,at:new Date().toISOString()});pintarStock();}catch(e){}}
 async function cargarConfig(){if(!API())return;try{const r=await fetch(API()+'?clave='+encodeURIComponent(CLAVE()));const j=await r.json();if(j.ok){LS.set('comb_cfg',j.config);llenarConfig();}}catch(e){}}
 function estadoRed(){const p=LS.get('comb_cola',[]).filter(x=>!x.enviado).length;$('net').textContent=(navigator.onLine?'Con señal':'Sin señal')+(p?' · '+p+' sin enviar':'');$('warn-cfg').style.display=API()?'none':'block';}
 function render(){
@@ -201,11 +213,11 @@ window.registrar=async function(){
   $('ok-t2').textContent=ok?'Registrado. ¡Gracias!':'Guardado en el celular. Se envía solo cuando haya señal.';
   ['litros','obs','veh-otro','proveedor','remito'].forEach(k=>$(k).value='');$('fecha').value='';$('hora').value='';$('mas').classList.add('hidden');
   veh='';vgAbierto='';document.querySelectorAll('.veh').forEach(b=>b.classList.remove('on'));$('veh-otro').classList.add('hidden');
-  llenarConfig();render();
+  llenarConfig();render();if(ok)cargarStock();
 };
 (function(){const sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone||document.referrer.startsWith('android-app://');if(sa){$('descargar').classList.add('hidden');return;}
 })();
-pintarNombre();llenarConfig();render();cargarConfig().then(()=>enviarPendientes(false));
+pintarNombre();llenarConfig();render();pintarStock();cargarConfig().then(()=>enviarPendientes(false)).then(cargarStock);
 window.addEventListener('online',()=>{estadoRed();enviarPendientes(false);});window.addEventListener('offline',estadoRed);
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 }
