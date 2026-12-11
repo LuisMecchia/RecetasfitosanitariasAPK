@@ -69,7 +69,7 @@ input.big:focus{outline:none;border-color:var(--r);background:#fff}
   <div class="paso" id="paso-veh">
     <div class="pt"><span class="num">2</span> ¿A qué vehículo?</div>
     <div class="vehs" id="vehs"></div>
-    <input id="veh-otro" class="big hidden" placeholder="Escribí el vehículo" style="margin-top:10px">
+    <input id="veh-otro" class="big hidden" placeholder="Nombre del vehículo nuevo (ej. HILUX ABC123)" style="margin-top:10px">
   </div>
 
   <div class="paso hidden" id="paso-prov">
@@ -132,7 +132,8 @@ function llenarConfig(){
   const dep=LS.get('comb_dep',c.depositos[0]||'');
   $('deposito').innerHTML=c.depositos.map(d=>`<option${d===dep?' selected':''}>${esc(d)}</option>`).join('');
   $('dep-txt').textContent=$('deposito').value;
-  $('vehs').innerHTML=c.vehiculos.map(v=>`<button class="veh${v===veh?' on':''}" onclick="elegir(this.dataset.v,this)" data-v="${esc(v)}">${esc(v)}</button>`).join('')+`<button class="veh${veh==='__otro'?' on':''}" onclick="elegir('__otro',this)">Otro…</button>`;
+  const vs=c.vehiculos.slice();LS.get('comb_veh_extra',[]).forEach(v=>{if(!vs.some(w=>w.toLowerCase()===v.toLowerCase()))vs.push(v);});
+  $('vehs').innerHTML=vs.map(v=>`<button class="veh${v===veh?' on':''}" onclick="elegir(this.dataset.v,this)" data-v="${esc(v)}">${esc(v)}</button>`).join('')+`<button class="veh${veh==='__otro'?' on':''}" onclick="elegir('__otro',this)">+ Agregar vehículo</button>`;
 }
 $('deposito').addEventListener('change',()=>{LS.set('comb_dep',$('deposito').value);$('dep-txt').textContent=$('deposito').value;});
 async function cargarConfig(){if(!API())return;try{const r=await fetch(API()+'?clave='+encodeURIComponent(CLAVE()));const j=await r.json();if(j.ok){LS.set('comb_cfg',j.config);llenarConfig();}}catch(e){}}
@@ -156,7 +157,8 @@ window.registrar=async function(){
   const lit=parseFloat($('litros').value.replace(',','.'));
   if(!nombre){error('Escribí tu nombre (paso 1).');return;}
   let v='';
-  if(modo==='carga'){v=veh==='__otro'?$('veh-otro').value.trim():veh;if(!v){error('Elegí el vehículo (paso 2).');return;}}
+  if(modo==='carga'){v=veh==='__otro'?$('veh-otro').value.trim().replace(/\s+/g,' '):veh;if(!v){error(veh==='__otro'?'Escribí el nombre del vehículo nuevo (paso 2).':'Elegí el vehículo (paso 2).');return;}
+    if(veh==='__otro'){const ex=LS.get('comb_veh_extra',[]);if(!ex.some(w=>w.toLowerCase()===v.toLowerCase())){ex.push(v);LS.set('comb_veh_extra',ex);}}}
   if(!lit||lit<=0){error('Escribí los litros (paso 3).');return;}
   LS.set('comb_nombre',nombre);pintarNombre();
   const x={id:Date.now()+'-'+Math.random().toString(36).slice(2,7),tipo:modo,nombre,deposito:$('deposito').value,vehiculo:v,litros:lit,fecha:$('fecha').value||hoy(),hora:$('hora').value||ahora(),obs:$('obs').value.trim(),proveedor:$('proveedor').value.trim(),remito:$('remito').value.trim(),enviado:false};
@@ -170,7 +172,7 @@ window.registrar=async function(){
   $('ok-t2').textContent=ok?'Registrado. ¡Gracias!':'Guardado en el celular. Se envía solo cuando haya señal.';
   ['litros','obs','veh-otro','proveedor','remito'].forEach(k=>$(k).value='');$('fecha').value='';$('hora').value='';$('mas').classList.add('hidden');
   veh='';document.querySelectorAll('.veh').forEach(b=>b.classList.remove('on'));$('veh-otro').classList.add('hidden');
-  render();
+  llenarConfig();render();
 };
 pintarNombre();llenarConfig();render();cargarConfig().then(()=>enviarPendientes(false));
 window.addEventListener('online',()=>{estadoRed();enviarPendientes(false);});window.addEventListener('offline',estadoRed);
