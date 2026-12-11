@@ -38,7 +38,7 @@ input.big:focus{outline:none;border-color:var(--r);background:#fff}
 #stk-at{white-space:nowrap;margin-left:8px}
 .stk b{font-size:30px;color:var(--r)}
 .stk.bajo b{color:var(--e)}
-background:var(--r);color:#fff;border-color:var(--r)}
+.veh.on{background:var(--r);color:#fff;border-color:var(--r)}
 .litros{width:100%;font-size:56px;font-weight:700;text-align:center;padding:14px;border:2px solid #bbb;border-radius:16px;background:#fafafa;color:#1a1a1a}
 .litros:focus{outline:none;border-color:var(--r);background:#fff}
 .lu{text-align:center;font-size:20px;color:#666;margin-top:4px}
@@ -83,7 +83,8 @@ background:var(--r);color:#fff;border-color:var(--r)}
 
   <div class="paso hidden" id="paso-prov">
     <div class="pt"><span class="num">2</span> ¿Quién lo trajo?</div>
-    <input id="proveedor" class="big" placeholder="Proveedor (ej. YPF)">
+    <div class="vehs" id="provs"></div>
+    <input id="proveedor" class="big hidden" placeholder="Nombre del proveedor nuevo" style="margin-top:10px">
     <input id="remito" class="big" placeholder="N° de remito (opcional)" style="margin-top:10px">
   </div>
 
@@ -153,7 +154,11 @@ window.cambiarModo=function(){modo=modo==='carga'?'ingreso':'carga';document.bod
   $('titulo').textContent=modo==='carga'?'Cargar combustible':'Ingreso al depósito';$('paso-veh').classList.toggle('hidden',modo!=='carga');$('paso-prov').classList.toggle('hidden',modo!=='ingreso');
   $('btn-modo').textContent=modo==='carga'?'Registrar ingreso de combustible al depósito':'Volver a cargar combustible a un vehículo';window.scrollTo(0,0);};
 window.elegir=function(v,b){veh=v;document.querySelectorAll('.veh').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('veh-otro').classList.toggle('hidden',v!=='__otro');if(v==='__otro')$('veh-otro').focus();else $('litros').focus();};
-function llenarConfig(){
+let prov='';const PROV_BASE=['JORGE O. MINETTI E HIJOS S.A.'];
+window.elegirProv=function(v,b){prov=v;document.querySelectorAll('#provs .veh').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('proveedor').classList.toggle('hidden',v!=='__nuevo');if(v==='__nuevo')$('proveedor').focus();};
+function llenarProv(){const ps=[];[...PROV_BASE,...LS.get('comb_prov_hist',[]),...LS.get('comb_prov_extra',[])].forEach(v=>{v=String(v||'').trim();if(v&&!ps.some(w=>w.toLowerCase()===v.toLowerCase()))ps.push(v);});
+  $('provs').innerHTML=ps.map(v=>`<button class="veh${v===prov?' on':''}" onclick="elegirProv(this.dataset.v,this)" data-v="${esc(v)}">${esc(v)}</button>`).join('')+`<button class="veh${prov==='__nuevo'?' on':''}" onclick="elegirProv('__nuevo',this)">+ Agregar nuevo</button>`;}
+function llenarConfig(){llenarProv();
   const c=LS.get('comb_cfg',{depositos:['Depósito principal'],vehiculos:[]});
   const dep=LS.get('comb_dep',c.depositos[0]||'');
   $('deposito').innerHTML=c.depositos.map(d=>`<option${d===dep?' selected':''}>${esc(d)}</option>`).join('');
@@ -176,6 +181,7 @@ function pintarStock(){const d=LS.get('comb_stock',null);if(!d)return;const dep=
   const t=new Date(d.at),hoyS=t.toDateString()===new Date().toDateString();$('stk-at').textContent='act. '+(hoyS?'':t.toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit'})+' ')+t.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',hour12:false});}
 async function cargarStock(){if(!API())return;try{const r=await fetch(API()+'?accion=datos&clave='+encodeURIComponent(CLAVE()));const j=await r.json();if(!j.ok)return;
   const st={};(j.stock||[]).forEach(x=>st[x.deposito]=+x.inicial||0);(j.ingresos||[]).forEach(i=>{const k=i['Depósito'];st[k]=(st[k]||0)+(+i['Litros']||0);});(j.cargas||[]).forEach(c=>{const k=c['Depósito'];st[k]=(st[k]||0)-(+c['Litros']||0);});
+  LS.set('comb_prov_hist',[...new Set((j.ingresos||[]).map(i=>String(i['Proveedor']||'').trim()).filter(Boolean))]);llenarProv();
   LS.set('comb_stock',{st,at:new Date().toISOString()});pintarStock();}catch(e){}}
 async function cargarConfig(){if(!API())return;try{const r=await fetch(API()+'?clave='+encodeURIComponent(CLAVE()));const j=await r.json();if(j.ok){LS.set('comb_cfg',j.config);llenarConfig();}}catch(e){}}
 function estadoRed(){const p=LS.get('comb_cola',[]).filter(x=>!x.enviado).length;$('net').textContent=(navigator.onLine?'Con señal':'Sin señal')+(p?' · '+p+' sin enviar':'');$('warn-cfg').style.display=API()?'none':'block';}
@@ -200,9 +206,12 @@ window.registrar=async function(){
   let v='';
   if(modo==='carga'){v=veh==='__otro'?$('veh-otro').value.trim().replace(/\s+/g,' '):veh;if(!v){error(veh==='__otro'?'Escribí el nombre del vehículo nuevo (paso 2).':'Elegí el vehículo (paso 2).');return;}
     if(veh==='__otro'){const ex=LS.get('comb_veh_extra',[]);if(!ex.some(w=>w.toLowerCase()===v.toLowerCase())){ex.push(v);LS.set('comb_veh_extra',ex);}}}
+  let pv='';
+  if(modo==='ingreso'){pv=prov==='__nuevo'?$('proveedor').value.trim().replace(/\s+/g,' '):prov;if(!pv){error(prov==='__nuevo'?'Escribí el nombre del proveedor nuevo (paso 2).':'Elegí el proveedor (paso 2).');return;}
+    if(prov==='__nuevo'){const ex=LS.get('comb_prov_extra',[]);if(!ex.some(w=>w.toLowerCase()===pv.toLowerCase())){ex.push(pv);LS.set('comb_prov_extra',ex);}}}
   if(!lit||lit<=0){error('Escribí los litros (paso 3).');return;}
   LS.set('comb_nombre',nombre);pintarNombre();
-  const x={id:Date.now()+'-'+Math.random().toString(36).slice(2,7),tipo:modo,nombre,deposito:$('deposito').value,vehiculo:v,litros:lit,fecha:$('fecha').value||hoy(),hora:$('hora').value||ahora(),obs:$('obs').value.trim(),proveedor:$('proveedor').value.trim(),remito:$('remito').value.trim(),enviado:false};
+  const x={id:Date.now()+'-'+Math.random().toString(36).slice(2,7),tipo:modo,nombre,deposito:$('deposito').value,vehiculo:v,litros:lit,fecha:$('fecha').value||hoy(),hora:$('hora').value||ahora(),obs:$('obs').value.trim(),proveedor:pv,remito:$('remito').value.trim(),enviado:false};
   const a=LS.get('comb_cola',[]);a.push(x);LS.set('comb_cola',a.slice(-300));
   $('btn-env').disabled=true;$('btn-env').textContent='Enviando…';
   const ok=await enviar(x);
@@ -212,7 +221,7 @@ window.registrar=async function(){
   $('ok-t1').textContent=lit.toLocaleString('es-AR')+' litros'+(v?' · '+v:'');
   $('ok-t2').textContent=ok?'Registrado. ¡Gracias!':'Guardado en el celular. Se envía solo cuando haya señal.';
   ['litros','obs','veh-otro','proveedor','remito'].forEach(k=>$(k).value='');$('fecha').value='';$('hora').value='';$('mas').classList.add('hidden');
-  veh='';vgAbierto='';document.querySelectorAll('.veh').forEach(b=>b.classList.remove('on'));$('veh-otro').classList.add('hidden');
+  prov='';$('proveedor').classList.add('hidden');veh='';vgAbierto='';document.querySelectorAll('.veh').forEach(b=>b.classList.remove('on'));$('veh-otro').classList.add('hidden');
   llenarConfig();render();if(ok)cargarStock();
 };
 (function(){const sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone||document.referrer.startsWith('android-app://');if(sa){$('descargar').classList.add('hidden');return;}
