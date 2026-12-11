@@ -392,7 +392,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.s
       <div class="fld"><label>Estado al guardar</label><select id="estado-guardar" onchange="markDirty()"><option value="">Automático (Programada / Pendiente)</option><option value="pendiente">Pendiente</option><option value="programada">Programada</option></select></div>
     </div>
     <div class="g2" style="margin-bottom:7px">
-      <div class="fld"><label>Equipo / Pulverizadora</label><input type="text" id="equipo" value="METALOR 7040" oninput="markDirty()"></div>
+      <div class="fld"><label>Equipo / Pulverizadora</label><input type="text" id="equipo" value="METALFOR 7040" oninput="markDirty()"></div>
       <div class="fld"><label>Operario</label><input type="text" id="operario" value="Silvero Alexis" oninput="markDirty()"></div>
     </div>
     <div class="fld" style="margin-bottom:7px">
@@ -793,7 +793,7 @@ function restaurarEstado(e){
   document.getElementById('tipo').value=e.tipo||'';
   document.getElementById('boquilla').value=e.boquilla||'Cono hueco';
   document.getElementById('cono').value=e.cono||'70';
-  document.getElementById('equipo').value=e.equipo||'METALOR 7040';
+  document.getElementById('equipo').value=e.equipo||'METALFOR 7040';
   document.getElementById('operario').value=e.operario||'Silvero Alexis';
   document.getElementById('asesor').value=e.asesor||'Ing. Agr. Mecchia Marcos';
   document.getElementById('indicaciones').value=e.indicaciones||'';
