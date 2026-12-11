@@ -133,8 +133,8 @@ const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hoy=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 const ahora=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
-let modo='carga',veh='',vgAbierto=false;
-window.toggleVeh=function(){vgAbierto=!$('vehs-cam')||$('vehs-cam').classList.contains('hidden');llenarConfig();};
+let modo='carga',veh='',vgAbierto='';
+window.toggleVeh=function(g){vgAbierto=vgAbierto===g?'':g;llenarConfig();};
 function pintarNombre(){const n=LS.get('comb_nombre','');$('nombre-fijo').classList.toggle('hidden',!n);$('nombre').classList.toggle('hidden',!!n);$('nombre-txt').textContent=n;$('nombre').value=n;}
 window.cambiarNombre=function(){LS.set('comb_nombre','');pintarNombre();$('nombre').focus();};
 window.mostrarMas=function(){$('mas').classList.toggle('hidden');};
@@ -148,10 +148,15 @@ function llenarConfig(){
   $('deposito').innerHTML=c.depositos.map(d=>`<option${d===dep?' selected':''}>${esc(d)}</option>`).join('');
   $('dep-txt').textContent=$('deposito').value;
   const vs=c.vehiculos.slice();LS.get('comb_veh_extra',[]).forEach(v=>{if(!vs.some(w=>w.toLowerCase()===v.toLowerCase()))vs.push(v);});
-  const tp=c.tipos||{};const esCam=v=>tp[v]?/camioneta|veh[ií]culo|auto/i.test(tp[v]):/^(HILUX|RANGER|F ?100|AMAROK|S ?10|TORO|FRONTIER|SAVEIRO|KANGOO|PARTNER)\b/i.test(v);
+  const tp=c.tipos||{};
+  const GR=[{k:'cam',t:'🚙 Vehículos',rt:/camioneta|veh[ií]culo|auto/i,rn:/^(HILUX|RANGER|F ?100|AMAROK|S ?10|TORO|FRONTIER|SAVEIRO|KANGOO|PARTNER)\b/i},
+    {k:'tra',t:'🚜 Tractores',rt:/tractor/i,rn:/(TRACTOR|\bT[5-9][\.\s]?\d{3}|PAUNY|ZANELLO|DEUTZ|MASSEY|\bMF\s?\d)/i},
+    {k:'cos',t:'🌾 Cosechadoras',rt:/cosechadora/i,rn:/(COSECHADORA|\bS\s?[5-9]\d0\b|AXIAL|VASSALLI|DON ROQUE|\bCR\s?\d)/i}];
+  const grupo=v=>{for(const g of GR){if(tp[v]?g.rt.test(tp[v]):g.rn.test(v))return g.k;}return '';};
   const bt=v=>`<button class="veh${v===veh?' on':''}" onclick="elegir(this.dataset.v,this)" data-v="${esc(v)}">${esc(v)}</button>`;
-  const cam=vs.filter(esCam),otros=vs.filter(v=>!esCam(v));const abierto=vgAbierto||cam.indexOf(veh)>=0;
-  $('vehs').innerHTML=otros.map(bt).join('')+(cam.length?`<button class="vgrp${abierto?' open':''}" onclick="toggleVeh()">🚙 Vehículos (${cam.length}) <span>${abierto?'▲':'▼'}</span></button><div class="vehs sub${abierto?'':' hidden'}" id="vehs-cam">${cam.map(bt).join('')}</div>`:'')+`<button class="veh${veh==='__otro'?' on':''}" onclick="elegir('__otro',this)">+ Agregar vehículo</button>`;
+  const otros=vs.filter(v=>!grupo(v));
+  $('vehs').innerHTML=otros.map(bt).join('')+GR.map(g=>{const it=vs.filter(v=>grupo(v)===g.k);if(!it.length)return '';const ab=vgAbierto===g.k||it.indexOf(veh)>=0;
+    return `<button class="vgrp${ab?' open':''}" onclick="toggleVeh('${g.k}')">${g.t} (${it.length}) <span>${ab?'▲':'▼'}</span></button><div class="vehs sub${ab?'':' hidden'}">${it.map(bt).join('')}</div>`;}).join('')+`<button class="veh${veh==='__otro'?' on':''}" onclick="elegir('__otro',this)">+ Agregar vehículo</button>`;
 }
 $('deposito').addEventListener('change',()=>{LS.set('comb_dep',$('deposito').value);$('dep-txt').textContent=$('deposito').value;});
 async function cargarConfig(){if(!API())return;try{const r=await fetch(API()+'?clave='+encodeURIComponent(CLAVE()));const j=await r.json();if(j.ok){LS.set('comb_cfg',j.config);llenarConfig();}}catch(e){}}
@@ -189,7 +194,7 @@ window.registrar=async function(){
   $('ok-t1').textContent=lit.toLocaleString('es-AR')+' litros'+(v?' · '+v:'');
   $('ok-t2').textContent=ok?'Registrado. ¡Gracias!':'Guardado en el celular. Se envía solo cuando haya señal.';
   ['litros','obs','veh-otro','proveedor','remito'].forEach(k=>$(k).value='');$('fecha').value='';$('hora').value='';$('mas').classList.add('hidden');
-  veh='';vgAbierto=false;document.querySelectorAll('.veh').forEach(b=>b.classList.remove('on'));$('veh-otro').classList.add('hidden');
+  veh='';vgAbierto='';document.querySelectorAll('.veh').forEach(b=>b.classList.remove('on'));$('veh-otro').classList.add('hidden');
   llenarConfig();render();
 };
 (function(){const sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone||document.referrer.startsWith('android-app://');if(sa){$('descargar').classList.add('hidden');return;}
