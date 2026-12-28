@@ -271,6 +271,44 @@ body{font-family:Arial,sans-serif;color:#1a1a1a;font-size:15px;background:#e8e8e
 .tabs button.on{background:var(--g);color:#fff;border-color:var(--g)}
 .pcard{border:0.5px solid var(--bd);border-radius:8px;padding:7px 9px;margin-bottom:6px;font-size:12px;color:#555;line-height:1.5}
 .pcard b.n{font-size:13px;color:#1a1a1a}
+.mo-bar{display:flex;align-items:center;gap:8px;margin:-.1rem 0 .5rem}
+.mo-info{flex:1;font-size:12px;color:#777;line-height:1.35}
+.mo-info.ok{color:var(--g)}.mo-info.warn{color:#B9650B}
+.mo-info small{color:#999}
+.mo-bar .btool{padding:7px 10px;font-size:12px;white-space:nowrap}
+.mj-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:.45rem}
+.mj-chips button{font-family:Arial;font-size:13px;font-weight:700;padding:7px 12px;border-radius:20px;border:0.5px solid var(--bd);background:#fff;color:#555;cursor:pointer}
+.mj-chips button.on{background:var(--g);color:#fff;border-color:var(--g)}
+.mj-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:.2rem 0 .5rem}
+.mj-kpi{background:#fff;border:0.5px solid var(--bd);border-radius:10px;padding:.5rem .4rem;text-align:center}
+.mj-kpi b{display:block;font-size:22px;color:var(--g)}
+.mj-kpi span{font-size:10px;color:#888;font-weight:700;text-transform:uppercase}
+.mj-kpi.warn b{color:var(--r)}
+.mj-lotes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-bottom:.5rem}
+.mj-lote{display:flex;flex-direction:column;gap:3px;text-align:left;background:#fff;border:0.5px solid var(--bd);border-radius:10px;padding:.55rem .6rem;font-family:Arial;cursor:pointer;color:#1a1a1a}
+.mj-lote.on{border:2px solid var(--g);background:var(--gl)}
+.mj-lote b{font-size:15px}.mj-lote small{font-size:11px;color:#888}
+.mj-cnt{font-size:12px;color:#555}.mj-ult{font-size:11px;color:#888}
+.mj-pill{align-self:flex-start;font-size:10px;font-weight:700;color:var(--r);border:1px solid var(--r);border-radius:20px;padding:1px 7px}
+.mj-it{display:grid;grid-template-columns:62px 1fr;gap:8px;padding:7px 0;border-bottom:0.5px solid var(--bd);font-size:13px}
+.mj-it:last-child{border-bottom:0}
+.mj-d{font-size:12px;color:#888;font-family:monospace}
+.mj-w{display:flex;flex-direction:column;gap:2px;color:#444;line-height:1.35}
+.mj-w b{color:#1a1a1a}
+.mj-tag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--g)}
+.mj-tag.apl{color:var(--am)}.mj-tag.mon{color:var(--b)}
+.mj-est.ok{color:var(--g)}.mj-est.pen{color:var(--b)}.mj-est.anu{color:#999}
+.mj-venc{color:var(--r)}.mj-ok{color:var(--g)}
+.mj-pend{border-left:3px solid var(--r);padding:3px 0 3px 8px;margin-bottom:7px;display:flex;flex-direction:column;gap:2px;font-size:13px}
+.mj-pend small{font-size:11px;color:#888}
+.mj-empty{font-size:13px;color:#999;padding:6px 0}
+.mj-std{border-bottom:0.5px solid var(--bd);padding:6px 0 10px;margin-bottom:6px;font-size:13px}
+.mj-std small{display:block;font-size:11px;color:#888;margin:2px 0 6px}
+.mj-std-k{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px}
+.mj-std-k span{background:#f7f7f7;border-radius:8px;padding:5px;font-size:10px;color:#888;text-transform:uppercase;font-weight:700;text-align:center}
+.mj-std-k b{display:block;font-size:17px;color:#1a1a1a;text-transform:none}
+.mj-std .ok,.mj-std-k b.ok{color:var(--g)}.mj-std .mid,.mj-std-k b.mid{color:var(--am)}.mj-std .low,.mj-std-k b.low{color:var(--r)}
+.mbtn{font-family:Arial;font-size:12px;font-weight:700;padding:5px 10px;border-radius:7px;border:0.5px solid var(--bd);background:#f4f4f4;color:#444;cursor:pointer}
 </style>
 <meta name="theme-color" content="#0F6E56">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -289,11 +327,12 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.s
 <div class="home no-print" id="home">
   <div class="home-hd"><img id="home-logo" alt="Mecchia Hnos. S.A."><div><h1>Maestro Agro</h1><p>Mecchia Hnos. S.A.</p></div></div>
   <div class="mods">
+    <button class="mod" onclick="irA('manejo')"><span class="mod-ic" style="background:#E6F1FB;color:#185FA5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V11"/><path d="M12 11C12 7 9 4 4 4c0 4 3 7 8 7z"/><path d="M12 14c0-3 2.5-5.5 7-5.5 0 3.5-2.5 5.5-7 5.5z"/><path d="M7 21h10"/></svg></span><span class="mod-t">Manejo agronómico</span><span class="mod-s" id="mod-s-manejo">Registros y aplicaciones por lote</span></button>
     <button class="mod" onclick="irA('recetas')"><span class="mod-ic" style="background:#d4ede5;color:#0F6E56"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v4l-4 9a3 3 0 0 0 2.7 4.3h6.6A3 3 0 0 0 18 16l-4-9V3"/><path d="M7.5 14h9"/></svg></span><span class="mod-t">Recetas fitosanitarias</span><span class="mod-s" id="mod-s-recetas"></span></button>
     <button class="mod" onclick="irA('combustible')"><span class="mod-ic" style="background:#fdecea;color:#C0392B"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16"/><path d="M3 21h12"/><path d="M6 8h6"/><path d="M14 10h2a2 2 0 0 1 2 2v4a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg></span><span class="mod-t">Combustible</span><span class="mod-s" id="mod-s-comb"></span></button>
     <button class="mod" onclick="irA('forraje')"><span class="mod-ic" style="background:#FAEEDA;color:#854F0B"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="12" rx="9" ry="6"/><path d="M5 9.5c2 1 4.5 1.5 7 1.5s5-.5 7-1.5"/><path d="M5 14.5c2-1 4.5-1.5 7-1.5s5 .5 7 1.5"/><path d="M12 6v12"/></svg></span><span class="mod-t">Forraje</span><span class="mod-s" id="mod-s-forraje"></span></button>
   </div>
-  <div class="home-ft">Los datos se guardan en este dispositivo.</div>
+  <div class="home-ft">Recetas y Manejo agronómico se leen en línea del Excel MAESTRO_APLICACIONES y de la planilla Registro de campo. Lo demás se guarda en este dispositivo.</div>
 </div>
 <div class="fz no-print view-hidden" id="forraje">
   <div class="ph"><button class="bback" onclick="irA('')" aria-label="Volver al inicio">&#8249;</button><div class="ph-center"><h1>Forraje</h1><p>Rollos: producción, cargas y ventas</p></div></div>
@@ -352,6 +391,21 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.s
     <button class="btool" style="width:100%;margin-top:.6rem" onclick="cbExport()"><i class="ti ti-file-spreadsheet"></i> Exportar a Excel</button></div>
   <div class="cb-info">Para cargar combustible: <a href="../combustible/" style="color:var(--r);font-weight:700">abrir la app Combustible Mecchia Hnos</a>. Planilla: <a href="https://docs.google.com/spreadsheets/d/103btAO5bNAN1DxYc20ScQ-xhEjmlR9tlIsRMVPxvxZY/edit" style="color:var(--g);font-weight:700">Combustible Mecchia Hnos</a>.</div>
 </div>
+<div class="fz no-print view-hidden" id="manejo">
+  <div class="ph"><button class="bback" onclick="irA('')" aria-label="Volver al inicio">&#8249;</button><div class="ph-center"><h1>Manejo agronómico</h1><p>Lo que vas registrando en el campo, por lote</p></div><button class="bback" onclick="mjCargar()" aria-label="Actualizar" title="Actualizar">&#8635;</button></div>
+  <div class="cb-info" id="mj-info"></div>
+  <div class="mj-chips" id="mj-campo"></div>
+  <div class="mj-chips" id="mj-tarea"></div>
+  <div class="mj-kpis" id="mj-kpis"></div>
+  <div class="mj-lotes" id="mj-lotes"></div>
+  <button class="mbtn" id="mj-todos" onclick="mjTodos()" style="display:none;margin-bottom:.5rem">&#8592; Ver todos los lotes</button>
+  <div class="card"><div class="sh"><span class="st">Pendientes</span></div><div id="mj-pend"></div></div>
+  <div class="card"><div class="sh"><span class="st" id="mj-hist-t">Registros de campo</span></div><div id="mj-hist"></div></div>
+  <div class="card"><div class="sh"><span class="st" id="mj-apl-t">Aplicaciones (Excel MAESTRO)</span><span style="flex:1"></span><button class="mbtn" onclick="irA('recetas')">Recetas</button></div><div id="mj-apl"></div></div>
+  <div class="card"><div class="sh"><span class="st">Stand de plantas</span></div><div id="mj-stand"></div></div>
+  <div class="card"><div class="sh"><span class="st">Movimientos de rollos</span></div><div id="mj-rollos"></div></div>
+  <div class="cb-info">Para registrar: <a href="https://docs.google.com/spreadsheets/d/149F_DpES6fHazGFucA8TuK7mwej1BJTz2mEnZ6aJ7-o/edit" style="color:var(--g);font-weight:700">planilla Registro de campo</a>. Las aplicaciones se cargan en el Excel MAESTRO_APLICACIONES.</div>
+</div>
 <div class="pronto no-print view-hidden" id="pronto">
   <div class="ph"><button class="bback" onclick="irA('')" aria-label="Volver al inicio">&#8249;</button><div class="ph-center"><h1 id="pronto-t"></h1><p>Mecchia Hnos. S.A.</p></div></div>
   <div class="pronto-box"><span class="mod-ic" id="pronto-ic" style="margin:0 auto"></span><h2>En construcción</h2>Este módulo se está armando. Mientras tanto podés seguir usando Recetas fitosanitarias.</div>
@@ -371,6 +425,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.s
       <span class="est est-actual" id="est-actual"></span>
     </div>
   </div>
+  <div class="mo-bar"><span class="mo-info" id="mo-info"></span><button class="btool" onclick="maestroSync(true)">&#8635; Actualizar del Excel</button></div>
 
   <div class="card">
     <div class="sh"><div class="si g"><i class="ti ti-file-description"></i></div><span class="st">Datos generales</span></div>
@@ -822,6 +877,7 @@ function guardarReceta(){
   }
   if(existIdx>=0){
     const prev=arr[existIdx];
+    if(prev.origen==='maestro'){if(!confirm('La receta N° '+prev.numReceta+' viene del Excel MAESTRO_APLICACIONES. Los cambios que hagas acá se reemplazan la próxima vez que la app lea el Excel; para que queden, cargalos en el Excel. ¿Guardar igual?'))return;estado.origen='maestro';estado.mkey=prev.mkey;}
     if(normEst(prev.estado)==='realizada'&&!confirm('La receta N° '+prev.numReceta+' ya figura como realizada. ¿Guardar los cambios igual?'))return;
     estado.id=prev.id;estado.estado=normEst(prev.estado);estado.aplicacion=prev.aplicacion||null;estado.anulacion=prev.anulacion||null;estado.creadaAt=prev.creadaAt||prev.savedAt;
     arr[existIdx]=estado;
@@ -1088,6 +1144,8 @@ addGrupo();
 document.getElementById('num-receta').value=siguienteNumero();
 actualizarBadge();
 </script>
+<script src="maestro-online.js"></script>
+<script src="manejo.js"></script>
 <script>
 {
 const FZ_KEY='mecchia_forraje_v1';
@@ -1185,7 +1243,7 @@ window.cbExport=function(){
 </script>
 <script>
 {
-const MODS={recetas:{t:'Recetas fitosanitarias'},combustible:{t:'Combustible'},forraje:{t:'Forraje'}};
+const MODS={manejo:{t:'Manejo agronómico'},recetas:{t:'Recetas fitosanitarias'},combustible:{t:'Combustible'},forraje:{t:'Forraje'}};
 function mostrar(){
   const m=(location.hash||'').replace('#','');
   const home=document.getElementById('home'),app=document.getElementById('app'),pr=document.getElementById('pronto');
@@ -1194,6 +1252,7 @@ function mostrar(){
   pr.classList.add('view-hidden');
   document.getElementById('combustible').classList.toggle('view-hidden',m!=='combustible');if(m==='combustible'){cbRender();cbCargar();}
   document.getElementById('forraje').classList.toggle('view-hidden',m!=='forraje');if(m==='forraje')fzRender();
+  document.getElementById('manejo').classList.toggle('view-hidden',m!=='manejo');if(m==='manejo'){mjRender();mjCargar();}
   if(m==='combustible'){document.getElementById('pronto-t').textContent=MODS[m].t;const b=document.querySelector('.mod[onclick="irA(\''+m+'\')"] .mod-ic');const ic=document.getElementById('pronto-ic');ic.innerHTML=b.innerHTML;ic.style.cssText=b.style.cssText+';margin:0 auto';ic.style.display='flex';}
   if(!MODS[m]){try{const n=dbLoad().length;document.getElementById('mod-s-recetas').textContent=n+' receta'+(n!==1?'s':'')+' guardada'+(n!==1?'s':'');try{const cs=cbStock();const k=Object.keys(cs)[0];document.getElementById('mod-s-comb').textContent=k?'Stock: '+Math.round(cs[k].stock).toLocaleString('es-AR')+' L':'Ver stock y consumo';}catch(e){}const st=fzStock();document.getElementById('mod-s-forraje').textContent='Stock: '+((st.Alfalfa||{}).stock||0)+' alfalfa · '+((st.Moha||{}).stock||0)+' moha';}catch(e){}}
   window.scrollTo(0,0);
